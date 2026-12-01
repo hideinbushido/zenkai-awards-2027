@@ -9,6 +9,7 @@ import { CATEGORIES } from "@/data/edition";
 import { NOMINES_2027 } from "@/data/nomines2027";
 import { carteNomine } from "@/data/cartesNomines";
 import { garderCarte, useCollection } from "@/lib/collection";
+import { sourceOpening, useFormatOpening } from "@/lib/opening";
 import s from "./GalerieVerticale.module.css";
 
 type Nomine = { id: string; nom: string; detail?: string; img: string; video?: string; refrain?: number };
@@ -38,6 +39,8 @@ export default function GalerieVerticale({ categorie: CAT }: { categorie: string
   const [{ i, avant, dir }, setEtat] = useState({ i: 0, avant: -1, dir: 1 });
   const [anim, setAnim] = useState<string | null>(null);
   const [son, setSon] = useState(false);
+  const [regarde, setRegarde] = useState(false);
+  const format = useFormatOpening();
   const musique = useRef<HTMLVideoElement>(null);
   const verrou = useRef(0);
 
@@ -72,18 +75,20 @@ export default function GalerieVerticale({ categorie: CAT }: { categorie: string
   // l'opening du nominé en fond plein écran, calé sur le refrain ; « Écouter » active simplement son son
   useEffect(() => {
     const v = musique.current, n = LISTE[i];
-    if (!v || !n.video) return;
+    if (!v || !n.video || !format) return;
     let annule = false;
-    const petit = innerWidth < 900;
+    // en tournant le téléphone, on reprend l'opening là où il en était
+    const reprise = v.dataset.id === n.id ? v.currentTime : n.refrain ?? 0;
+    v.dataset.id = n.id;
     delete v.dataset.pret;
-    v.src = petit ? n.video.replace("/openings/", "/openings/720/") : n.video;
-    const go = () => { if (annule) return; v.currentTime = n.refrain ?? 0; v.play().catch(() => { v.muted = true; setSon(false); v.play().catch(() => {}); }); };
+    v.src = sourceOpening(n.video, format);
+    const go = () => { if (annule) return; v.currentTime = reprise; v.play().catch(() => { v.muted = true; setSon(false); v.play().catch(() => {}); }); };
     const pret = () => { if (!annule) v.dataset.pret = ""; };
     v.addEventListener("loadedmetadata", go, { once: true });
     v.addEventListener("playing", pret, { once: true });
     v.load();
     return () => { annule = true; v.removeEventListener("loadedmetadata", go); v.removeEventListener("playing", pret); };
-  }, [i]);
+  }, [i, format]);
   useEffect(() => {
     const v = musique.current;
     if (!v) return;
@@ -102,6 +107,21 @@ export default function GalerieVerticale({ categorie: CAT }: { categorie: string
   };
   const relacher = (e: PointerEvent<HTMLElement>) => { e.currentTarget.style.setProperty("--rx", "0deg"); e.currentTarget.style.setProperty("--ry", "0deg"); };
 
+  // mode « regarder » : toucher le fond cache tout sauf l'opening (avec le son) ; toucher à nouveau ramène l'interface
+  useEffect(() => {
+    if (!regarde) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setRegarde(false); };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [regarde]);
+  const toucherFond = (e: { target: EventTarget; currentTarget: EventTarget }) => {
+    if (!LISTE[i].video) return;
+    if (regarde) { setRegarde(false); return; }
+    // tout toucher hors bouton, lien ou carte voisine (le fond, la carte du milieu) lance le mode
+    const el = e.target as HTMLElement;
+    if (!el.closest("button, a, [data-pos]:not([data-pos=\"actif\"])")) { setRegarde(true); setSon(true); }
+  };
+
   const n = LISTE[i];
   const [artiste, oeuvre] = (n.detail ?? "").split(" · ");
   const [fond, encre] = TEINTE[n.id] ?? PALETTE[i % PALETTE.length];
@@ -109,7 +129,8 @@ export default function GalerieVerticale({ categorie: CAT }: { categorie: string
 
   return (
     <section className={s.scene} style={{ "--fond": fond, "--encre": encre, "--dir": dir } as CSSProperties}
-      data-plein-ecran="" data-lenis-prevent="" aria-label={`${cat.titre} : les nominés`}>
+      data-plein-ecran="" data-lenis-prevent="" data-regarde={regarde || undefined} onClick={toucherFond}
+      aria-label={`${cat.titre} : les nominés`}>
       <video ref={musique} className={s.fondVideo} muted playsInline loop preload="none" aria-hidden />
       {!n.video && <div className={s.image} key={n.id + "f"} style={{ backgroundImage: `url(${n.img})` }} aria-hidden />}
       <div className={s.voile} aria-hidden />
@@ -135,10 +156,12 @@ export default function GalerieVerticale({ categorie: CAT }: { categorie: string
           <button className={s.rond} onClick={() => aller(1)} aria-label="Opening suivant">↓</button>
           <button className={s.rond} onClick={() => aller(-1)} aria-label="Opening précédent">↑</button>
           <button className={s.pilule} data-plein={choisi || undefined} onClick={() => garderCarte(CAT, n.id)}>{choisi ? "Dans ton bulletin ✓" : "Voter"}</button>
+          {n.video && <button className={s.pilule} onClick={() => { setRegarde(true); setSon(true); }}>▶ Regarder</button>}
           {n.video && <button className={s.pilule} aria-pressed={son} onClick={() => setSon(x => !x)}>{son ? "♪ Couper la musique" : "♪ Écouter l’opening"}</button>}
         </div>
       </div>
 
+      {regarde && <p className={s.indice} aria-live="polite">Touche l’écran pour revenir · tourne ton téléphone pour l’opening en entier</p>}
       <div className={s.pile}>
         {LISTE.map((m, k) => {
           const d = ((k - i + N + Math.floor(N / 2)) % N) - Math.floor(N / 2);

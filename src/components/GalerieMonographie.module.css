@@ -93,3 +93,26 @@
   .actions { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .carteCadre { animation: none; } }
+
+/* téléphone : le voile ne couvre plus que le bas (texte et ruban) et un filet en haut pour la barre */
+@media (max-width: 900px) {
+  .voile { background:
+    linear-gradient(180deg, #0b0a0e99 0%, transparent 15%),
+    linear-gradient(0deg, #0b0a0ef5 0%, #0b0a0ecc 30%, transparent 55%); }
+}
+
+/* mode « regarder » : seul l'opening reste, en entier quand le téléphone est en paysage */
+.page > :not(.ecran):not(.indice) { transition: opacity .45s var(--ease); }
+.page[data-regarde] > :not(.ecran):not(.indice) { opacity: 0; pointer-events: none; }
+.page[data-regarde] { cursor: zoom-out; }
+.page[data-regarde] .ecran { pointer-events: auto; }
+.indice { position: absolute; z-index: 6; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  margin: 0; width: max-content; max-width: calc(100% - 40px); text-align: center; padding: 10px 16px; border-radius: 999px;
+  background: #0b0a0eb3; color: #f4f1ec; font: 500 12px/1.3 var(--f-texte); pointer-events: none;
+  animation: indice 3.6s var(--ease) both; }
+@keyframes indice { 0% { opacity: 0; transform: translate(-50%, 10px); } 12%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+@media (orientation: landscape) and (max-height: 600px) {
+  .page[data-regarde] .ecran { background: #000; }
+  .page[data-regarde] .ecran video { object-fit: contain; }
+}
+@media (prefers-reduced-motion: reduce) { .indice { animation: none; } }

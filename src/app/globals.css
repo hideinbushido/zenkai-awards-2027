@@ -147,3 +147,7 @@ p { margin: 0; text-wrap: pretty; }
 
 /* Bord haut fondu des scènes collantes de l'accueil (piloté par Coutures) */
 [data-accueil] [data-fondu] { --fondu: 0; -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--fondu) * 55%)); mask-image: linear-gradient(transparent, #000 calc(var(--fondu) * 55%)); }
+
+/* mode « regarder » des galeries de nominés : la barre du site s'efface pour laisser tout l'écran à l'opening */
+[data-nav] { transition: opacity .45s ease; }
+body:has([data-regarde]) [data-nav] { opacity: 0; pointer-events: none; }

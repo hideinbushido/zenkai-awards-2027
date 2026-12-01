@@ -197,7 +197,7 @@
   .modes { display: none; }
   /* téléphone, carte seule : elle prend toute la largeur, centrée, sur son propre fond flouté (prête pour un fond d'écran) */
   .fiche[data-epure] { padding: 0; align-content: center; overflow: hidden; }
-  .fiche[data-epure] .grande { width: 100vw; max-height: 100svh; border-radius: 0; box-shadow: none; transform: none; animation: none; }
+  .fiche[data-epure] .grande { width: 100vw; height: 100svh; max-height: none; border-radius: 0; box-shadow: none; transform: none; animation: none; }
   .fiche[data-epure] .scene { height: 100svh; }
 }
 @media (max-width: 560px) {

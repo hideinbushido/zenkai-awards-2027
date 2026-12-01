@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { CATEGORIES } from "@/data/edition";
 import { NOMINES_2027 } from "@/data/nomines2027";
 import { garderCarte, useCollection } from "@/lib/collection";
+import { sourceOpening, useFormatOpening } from "@/lib/opening";
 import { carteNomine } from "@/data/cartesNomines";
 import s from "./GalerieMonographie.module.css";
 
@@ -26,6 +27,8 @@ export default function GalerieMonographie({ categorie: CAT }: { categorie: stri
   const bulletin = useCollection();
   const [i, setI] = useState(0);
   const [son, setSon] = useState(false);
+  const [regarde, setRegarde] = useState(false);
+  const format = useFormatOpening();
   const videos = useRef<(HTMLVideoElement | null)[]>([null, null]);
   const actif = useRef(0);
   const ruban = useRef<HTMLDivElement>(null);
@@ -35,18 +38,20 @@ export default function GalerieMonographie({ categorie: CAT }: { categorie: stri
   // ---------- vidéo : la nouvelle se charge derrière, se cale sur le refrain, puis balaie l'ancienne ----------
   useEffect(() => {
     const n = LISTE[i];
-    if (!n.video) return;
-    const petit = innerWidth < 900 || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    const src = petit ? n.video.replace("/openings/", "/openings/720/") : n.video;
+    if (!n.video || !format) return;
+    const src = sourceOpening(n.video, format);
     const prochaine = videos.current[1 - actif.current], ancienne = videos.current[actif.current];
     if (!prochaine || !ancienne) return;
     let annule = false;
+    // en tournant le téléphone, la nouvelle version reprend là où l'ancienne en était
+    const reprise = ancienne.dataset.id === n.id ? ancienne.currentTime : n.refrain ?? 0;
+    prochaine.dataset.id = n.id;
     prochaine.muted = !son;
     prochaine.src = src;
     prochaine.dataset.etat = "attente";
     const pret = () => {
       if (annule) return;
-      prochaine.currentTime = n.refrain ?? 0;
+      prochaine.currentTime = reprise;
       prochaine.play().catch(() => { prochaine.muted = true; setSon(false); prochaine.play().catch(() => {}); });
     };
     const joue = () => {
@@ -62,7 +67,7 @@ export default function GalerieMonographie({ categorie: CAT }: { categorie: stri
     return () => { annule = true; prochaine.removeEventListener("loadedmetadata", pret); prochaine.removeEventListener("playing", joue); };
     // le son n'est pas une dépendance : le basculer ne doit pas recharger la vidéo
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [i]);
+  }, [i, format]);
 
   const basculerSon = () => {
     const v = videos.current[actif.current];
@@ -70,6 +75,26 @@ export default function GalerieMonographie({ categorie: CAT }: { categorie: stri
     v.muted = !v.muted;
     if (!v.muted) v.play().catch(() => {});
     setSon(!v.muted);
+  };
+
+  // mode « regarder » : toucher le fond cache tout sauf l'opening (avec le son) ; toucher à nouveau ramène l'interface
+  const regarder = () => {
+    const v = videos.current[actif.current];
+    if (v) { v.muted = false; v.play().catch(() => {}); setSon(true); }
+    setRegarde(true);
+  };
+  useEffect(() => {
+    if (!regarde) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setRegarde(false); };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [regarde]);
+  const toucherFond = (e: { target: EventTarget; currentTarget: EventTarget }) => {
+    if (!LISTE[i].video) return;
+    if (regarde) { setRegarde(false); return; }
+    // tout toucher hors bouton, lien ou ruban (le fond, la carte) lance le mode
+    const el = e.target as HTMLElement;
+    if (!el.closest(`button, a, .${s.ruban}`)) regarder();
   };
 
   const aller = useCallback((d: number) => setI(x => (x + d + N) % N), [N]);
@@ -121,7 +146,7 @@ export default function GalerieMonographie({ categorie: CAT }: { categorie: stri
   const carte = carteDe(n);
 
   return (
-    <section className={s.page} data-plein-ecran="" data-lenis-prevent="" aria-label={`${cat.titre} : les nominés`}>
+    <section className={s.page} data-plein-ecran="" data-lenis-prevent="" data-regarde={regarde || undefined} onClick={toucherFond} aria-label={`${cat.titre} : les nominés`}>
       <header className={s.hud}>
         <Link href="/categories">← Catégories</Link>
         <p><span>{cat.titre}</span> <em>{pad(idx + 1)} / {CATEGORIES.length}</em></p>
@@ -140,6 +165,7 @@ export default function GalerieMonographie({ categorie: CAT }: { categorie: stri
           <button type="button" className={s.principal} data-choisi={choisi || undefined} onClick={() => garderCarte(CAT, n.id)}>
             {choisi ? "Dans ton bulletin ✓" : "Voter"}
           </button>
+          {n.video && <button type="button" onClick={regarder}>▶ Regarder</button>}
           {n.video && <button type="button" onClick={basculerSon} aria-pressed={son}>{son ? "Couper le son" : "Activer le son"}</button>}
           <span className={s.fleches}>
             <button type="button" onClick={() => aller(-1)} aria-label="Opening précédent">←</button>
@@ -155,6 +181,7 @@ export default function GalerieMonographie({ categorie: CAT }: { categorie: stri
       </div>
       {!n.video && <div className={s.image} key={n.id + "f"} style={{ backgroundImage: `url(${n.img})` }} aria-hidden />}
       <div className={s.voile} aria-hidden />
+      {regarde && <p className={s.indice} aria-live="polite">Touche l’écran pour revenir · tourne ton téléphone pour l’opening en entier</p>}
 
       {/* la carte nominée en grand, à la place de l'image de la Monograph */}
       <figure className={s.carte} key={n.id + "c"}>
