@@ -22,7 +22,7 @@ const CARTES: Record<string, Record<string, string>> = {
     "bleach-thousand-year-blood-war-the-calam": "bleach",
     "black-clover-season-2": "black-clover",
     "steel-ball-run-jojo-s-bizarre-adventure-": "sbr",
-    // One Piece : l'image source porte un filigrane d'artiste, la carte attend une image propre.
+    "one-piece-elbaf": "one-piece",
     "dragon-ball-super-beerus": "dbs",
   },
 };

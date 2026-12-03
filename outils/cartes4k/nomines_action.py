@@ -11,7 +11,8 @@ TRAVAIL = os.environ.get("ZENKAI_ACTION_TMP", os.path.join(os.path.dirname(os.pa
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "public", "nominations", "action")
 
 # (id, image, anime affiche en bas, credit, nettoyage)
-# nettoyage : ("coupe", (x0, y0, x1, y1)) garde seulement cette zone ; ("efface", [(x0, y0, x1, y1), ...]) reconstruit ces zones
+# nettoyage : ("coupe", (x0, y0, x1, y1)) garde seulement cette zone ; ("efface", [...]) reconstruit de petites zones (OpenCV) ;
+# ("lama", [...]) reconstruit des zones sur un dessin charge (LaMa)
 NOMINES = [
     ("jjk", "JJK ACTION.jpg", "Jujutsu Kaisen", "© Gege Akutami / Shueisha, MAPPA", ("efface", [(322, 1134, 438, 1158)])),
     ("hells-paradise", "HELL ACTION.jpg", "Hell's Paradise", "© Yūji Kaku / Shueisha, Twin Engine, MAPPA", ("efface", [(562, 1864, 640, 1911)])),
@@ -25,7 +26,7 @@ NOMINES = [
     ("bleach", "BLEACH ACTION.jpg", "Bleach", "© Tite Kubo / Shueisha, TV Tokyo, dentsu, Pierrot", None),
     ("black-clover", "BLACKCLOVER.webp", "Black Clover", "© Yūki Tabata / Shueisha, TV Tokyo, Pierrot", None),
     ("sbr", "JOJO ACTION.jpg", "Steel Ball Run", "© Hirohiko Araki & LUCKY LAND COMMUNICATIONS / Shueisha, David Production", None),
-    ("one-piece", "ONEPIECE ACTION.jpg", "One Piece", "© Eiichirō Oda / Shueisha, Toei Animation", ("efface", [(18, 16, 90, 90)])),
+    ("one-piece", "ONE_PIECE.jpg", "One Piece", "© Eiichirō Oda / Shueisha, Toei Animation", ("lama", [(296, 406, 556, 472), (1078, 1664, 1200, 1697)])),
     ("dbs", "DBSBEERUS.jpg", "Dragon Ball Super", "© Bird Studio / Shueisha, Toei Animation", ("efface", [(803, 1153, 848, 1200)])),
 ]
 FIRE_FORCE_SOURCE = os.environ.get("ZENKAI_FF_SOURCE", os.path.join(r"B:\OPENING 2026", "FIREforce", "ZENKAI", "59866cdf0f61f95219167467c3c354d1.jpg"))
@@ -44,6 +45,12 @@ def nettoyer(chemin, op, sortie):
         m = cv2.dilate(m, np.ones((5, 5), np.uint8))
         a = cv2.inpaint(a, m, 9, cv2.INPAINT_TELEA)
         im = Image.fromarray(a)
+    if op and op[0] == "lama":          # filigrane sur un dessin charge : reconstruction par LaMa (pip install simple-lama-inpainting)
+        from simple_lama_inpainting import SimpleLama
+        m = np.zeros((im.height, im.width), np.uint8)
+        for x0, y0, x1, y1 in op[1]:
+            m[y0:y1, x0:x1] = 255
+        im = SimpleLama()(im, Image.fromarray(m)).crop((0, 0, im.width, im.height))
     im.save(sortie)
     return sortie
 
