@@ -59,10 +59,46 @@ export const NOMINES_2027: Record<string, Nomine[]> = {
       "img": "/visuels/2027/anime-166613.webp"
     },
     {
+      "id": "fate-strange-fake",
+      "nom": "Fate/strange Fake",
+      "detail": "A-1 Pictures",
+      "img": "/nominations/action/fate-strange-fake.webp"
+    },
+    {
       "id": "fire-force-season-3-part-2",
       "nom": "Fire Force saison 3",
       "detail": "david production",
       "img": "/visuels/2027/anime-179062.webp"
+    },
+    {
+      "id": "sentenced-to-be-a-hero",
+      "nom": "Sentenced to Be a Hero",
+      "detail": "Studio KAI",
+      "img": "/visuels/2027/anime-167152.webp"
+    },
+    {
+      "id": "wistoria-season-2",
+      "nom": "Wistoria saison 2",
+      "detail": "Actas",
+      "img": "/visuels/2027/opening-wistoria.webp"
+    },
+    {
+      "id": "my-hero-academia-vigilantes",
+      "nom": "My Hero Academia: Vigilantes",
+      "detail": "bones film",
+      "img": "/nominations/action/mha-vigilantes.webp"
+    },
+    {
+      "id": "daemons-of-the-shadow-realm",
+      "nom": "Daemons of the Shadow Realm",
+      "detail": "bones film",
+      "img": "/visuels/2027/anime-195600.webp"
+    },
+    {
+      "id": "re-zero-starting-life-in-another-world-s",
+      "nom": "Re:Zero saison 4",
+      "detail": "WHITE FOX",
+      "img": "/visuels/2027/anime-189046.webp"
     },
     {
       "id": "bleach-thousand-year-blood-war-the-calam",
@@ -71,16 +107,28 @@ export const NOMINES_2027: Record<string, Nomine[]> = {
       "img": "/visuels/2027/anime-185874.webp"
     },
     {
+      "id": "black-clover-season-2",
+      "nom": "Black Clover saison 2",
+      "detail": "Studio Pierrot",
+      "img": "/visuels/2027/opening-black-clover.webp"
+    },
+    {
       "id": "steel-ball-run-jojo-s-bizarre-adventure-",
       "nom": "JoJo : Steel Ball Run",
       "detail": "david production",
       "img": "/visuels/2027/anime-190327.webp"
     },
     {
-      "id": "sentenced-to-be-a-hero",
-      "nom": "Sentenced to Be a Hero",
-      "detail": "Studio KAI",
-      "img": "/visuels/2027/anime-167152.webp"
+      "id": "one-piece-elbaf",
+      "nom": "One Piece, arc Elbaf",
+      "detail": "Toei Animation",
+      "img": "/visuels/2027/opening-one-piece.webp"
+    },
+    {
+      "id": "dragon-ball-super-beerus",
+      "nom": "Dragon Ball Super : Beerus",
+      "detail": "Toei Animation",
+      "img": "/visuels/2027/opening-dbs-beerus.webp"
     }
   ],
   "comedie": [

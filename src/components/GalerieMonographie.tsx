@@ -22,7 +22,7 @@ export default function GalerieMonographie({ categorie: CAT }: { categorie: stri
   const REP = Math.max(1, Math.ceil(20 / Math.max(1, N))); // le ruban doit toujours dépasser la largeur de l’écran
   const cat = CATEGORIES.find(c => c.id === CAT)!;
   const idx = CATEGORIES.findIndex(c => c.id === CAT);
-  const carteDe = (m: Nomine) => CAT === "opening" ? carteNomine(m.id, m.img) : { carte: m.img, vignette: m.img, anim: null, vraie: false };
+  const carteDe = (m: Nomine) => carteNomine(CAT, m.id, m.img);
   const suivante = CATEGORIES[(idx + 1) % CATEGORIES.length];
   const bulletin = useCollection();
   const [i, setI] = useState(0);
