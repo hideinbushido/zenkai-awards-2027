@@ -1,93 +1,65 @@
-/* ZENKAI 2027 · « Holo Nuit » — socle de la refonte.
-   Un seul monde : nuit profonde où brillent openings et cartes holo.
-   L'information se pose sur des plaques nacrées (liseré et ombre irisée), comme l'overlay des vidéos de révélation.
-   Polices : Archivo condensée 900 (affiche), italique serif (la voix), Onest (texte), Michroma (étiquettes). */
+/* ZENKAI 2027 · « Plateau » — le site est le plateau de la cérémonie en direct.
+   Noir de plateau, ivoire, un seul rouge « ON AIR ». Le holo est réservé aux cartes et aux boosters.
+   Polices : Tanker (affiche, capitales condensées) et Switzer (texte, interface). */
 
 :root {
-  --n0: oklch(0.11 0.012 278);      /* nuit la plus profonde */
-  --n1: oklch(0.145 0.014 276);     /* fond principal */
-  --n2: oklch(0.19 0.016 276);      /* surfaces */
-  --n3: oklch(0.26 0.018 276);      /* filets, contours */
-  --ivoire: oklch(0.965 0.01 95);   /* texte sur nuit */
-  --ivoire-2: oklch(0.78 0.012 270);
-  --ivoire-3: oklch(0.6 0.014 270);
-  --or: oklch(0.82 0.11 82);        /* l'or de l'emblème */
-  --spectre-sombre: linear-gradient(100deg, oklch(0.56 0.12 222), oklch(0.5 0.17 300), oklch(0.56 0.17 355), oklch(0.6 0.14 120), oklch(0.56 0.12 222));
-  --emb: url("/visuels/logo-zenkai-or.png");
+  --n0: #070708;            /* coulisses */
+  --n1: #0b0b0c;            /* plateau */
+  --n2: #141416;            /* surfaces */
+  --n3: #26252a;            /* filets */
+  --ivoire: #f5f2ec;
+  --ivoire-2: #b9b4ab;
+  --ivoire-3: #8c8880;
+  --rouge: #ff2d1f;         /* tally : à l'antenne */
+  --or: #f5f2ec;            /* compat : repères passés */
+  --f-aff: var(--f-tanker), "Anton", Impact, sans-serif;
+  --f-txt: var(--f-switzer), system-ui, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --t-xxl: clamp(64px, 11vw, 200px);
-  --t-xl: clamp(48px, 7.4vw, 128px);
-  --t-l: clamp(36px, 4.6vw, 80px);
-  --t-m: clamp(26px, 2.6vw, 42px);
-  --t-s: clamp(19px, 1.5vw, 24px);
-  --g: clamp(18px, 4.2vw, 80px);   /* gouttière de page */
-  --section: clamp(96px, 14vw, 220px);
+  --t-xxl: clamp(64px, 11.5vw, 210px);
+  --t-xl: clamp(54px, 9vw, 150px);
+  --t-l: clamp(40px, 5.4vw, 80px);
+  --t-m: clamp(28px, 3vw, 44px);
+  --t-s: clamp(17px, 1.4vw, 20px);
+  --g: clamp(20px, 7.2vw, 104px);   /* gouttière = largeur du bord du cadre */
+  --section: clamp(88px, 10vw, 140px);
 }
 
-/* Le monde nuit : appliqué aux pages refaites (data-v2 sur leur racine) */
-.contenu:has([data-v2]) { background: var(--n1); color: var(--ivoire); border-radius: 0 0 40px 40px; }
-[data-v2] { color: var(--ivoire); }
-[data-v2] ::selection { background: oklch(0.5 0.17 300); color: white; }
+/* Les pages refaites (data-v2) passent sur le plateau */
+.contenu:has([data-v2]) { background: var(--n1); color: var(--ivoire); border-radius: 0; }
+[data-v2] { color: var(--ivoire); font-family: var(--f-txt); }
+[data-v2] ::selection { background: var(--rouge); color: white; }
 
 /* Typographie */
-.v2-affiche { font-family: var(--f-display), sans-serif; font-weight: 900; font-stretch: 62%; text-transform: uppercase;
-  letter-spacing: -0.025em; line-height: 0.84; }
-.v2-voix { font-family: var(--f-serif), Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
-.v2-etiquette { font-family: var(--f-large), sans-serif; font-size: 12px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--ivoire-2); }
-.v2-holo { background: var(--spectre); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: v2-glisse 9s linear infinite; }
-.v2-holo-sombre { background: var(--spectre-sombre); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: v2-glisse 9s linear infinite; }
+.p-aff, .v2-affiche { font-family: var(--f-aff); font-weight: 400; text-transform: uppercase; line-height: 0.88; letter-spacing: 0.005em; }
+.p-etq, .v2-etiquette { display: inline-flex; align-items: center; gap: 10px; font: 600 12px/1 var(--f-txt); letter-spacing: 0.3em; text-transform: uppercase; color: var(--ivoire-3); }
+.p-txt { font: 400 var(--t-s)/1.45 var(--f-txt); color: var(--ivoire-2); }
+.p-air { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--rouge); box-shadow: 0 0 0 4px rgb(255 45 31 / 0.25); animation: p-pouls 1.6s ease-in-out infinite; }
+@keyframes p-pouls { 50% { box-shadow: 0 0 0 7px rgb(255 45 31 / 0); } }
 @keyframes v2-glisse { to { background-position: 300% 0; } }
 
-/* Plaque nacrée : la signature d'information (liseré or + ombre irisée décalée + coin coupé) */
-.v2-plaque {
-  --coin: 28px; position: relative; isolation: isolate; color: var(--encre);
-  padding: 22px 28px 22px 30px;
+/* Boutons : pilules de régie */
+.p-btn, .v2-bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px;
+  border-radius: 99px; border: 1px solid rgb(245 242 236 / 0.35); background: none; color: var(--ivoire);
+  font: 600 15px/1 var(--f-txt); text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color .25s, border-color .25s, color .25s, scale .15s;
+  -webkit-tap-highlight-color: transparent;
 }
-.v2-plaque::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--spectre); background-size: 300% 100%;
-  translate: 8px 8px; clip-path: polygon(0 0, calc(100% - var(--coin)) 0, 100% var(--coin), 100% 100%, 0 100%); animation: v2-glisse 12s linear infinite; }
-.v2-plaque::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--nacre); background-size: 240% 100%;
-  clip-path: polygon(0 0, calc(100% - var(--coin)) 0, 100% var(--coin), 100% 100%, 0 100%);
-  box-shadow: inset 6px 0 0 var(--or); }
+.p-btn:hover, .v2-bouton:hover { border-color: var(--ivoire); }
+.p-btn:active, .v2-bouton:active { scale: 0.97; }
+.p-btn[data-plein], .v2-bouton { background: var(--ivoire); color: var(--n1); border-color: var(--ivoire); }
+.p-btn[data-plein]:hover, .v2-bouton:hover { background: white; }
+.p-btn:focus-visible, .v2-bouton:focus-visible { outline: 2px solid var(--rouge); outline-offset: 3px; }
+.v2-lien { display: inline-flex; align-items: center; min-height: 48px; color: var(--ivoire); text-decoration: none; font: 600 15px/1 var(--f-txt); border-bottom: 1px solid rgb(245 242 236 / 0.3); }
 
-/* Verre sombre : pour poser du texte sur une vidéo sans voile plein écran */
-.v2-verre { background: oklch(0.12 0.012 278 / 0.58); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  border: 1px solid oklch(1 0 0 / 0.1); border-radius: 18px; }
-
-/* Bouton holo (sur nuit) : nacre, contour encre, ombre irisée qui s'enfonce */
-.v2-bouton {
-  --d: 6px; position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-  min-height: 56px; padding: 0 30px; border: 0; border-radius: 14px; cursor: pointer; text-decoration: none;
-  font: 800 17px/1 var(--f-texte), sans-serif; color: var(--encre); background: none;
-  transition: translate 220ms var(--ease-out);
-}
-.v2-bouton::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--nacre); background-size: 240% 100%;
-  border: 2px solid var(--encre); }
-.v2-bouton::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: var(--spectre); background-size: 300% 100%;
-  translate: var(--d) var(--d); transition: translate 220ms var(--ease-out); animation: v2-glisse 10s linear infinite; }
-@media (hover: hover) {
-  .v2-bouton:hover { translate: -2px -2px; }
-  .v2-bouton:hover::before { translate: calc(var(--d) + 3px) calc(var(--d) + 3px); }
-}
-.v2-bouton:active { translate: 3px 3px; transition-duration: 90ms; }
-.v2-bouton:active::before { translate: 2px 2px; transition-duration: 90ms; }
-.v2-lien { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--ivoire); text-decoration: none;
-  font: 600 16px/1 var(--f-texte), sans-serif; border-bottom: 1px solid oklch(1 0 0 / 0.3); transition: border-color .3s; }
-.v2-lien:hover { border-color: var(--ivoire); }
-
-/* Apparitions (déclenchées par Apparition.tsx via data-vu) */
-[data-v2] [data-app] { opacity: 0; translate: 0 28px; transition: opacity .9s var(--ease-out), translate .9s var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
+/* Apparitions (Apparition.tsx pose data-vu) */
+[data-v2] [data-app] { opacity: 0; translate: 0 24px; transition: opacity .8s var(--ease-out), translate .8s var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
 [data-v2] [data-app][data-vu] { opacity: 1; translate: 0 0; }
-[data-v2] [data-app="voile"] { translate: none; clip-path: inset(0 0 100% 0); transition: clip-path 1.1s var(--ease-in-out), opacity .3s; }
+[data-v2] [data-app="voile"] { translate: none; clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease-in-out), opacity .3s; }
 [data-v2] [data-app="voile"][data-vu] { clip-path: inset(0 0 0 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .v2-holo, .v2-holo-sombre, .v2-plaque::before, .v2-bouton::before { animation: none; }
+  .p-air { animation: none; }
   [data-v2] [data-app] { opacity: 1; translate: none; clip-path: none; transition: none; }
 }
-
-/* Le tenant du titre garde son panneau, posé sur la nuit */
-.v2-tenant { position: relative; z-index: 2; background: var(--n1); }
-.v2-tenant > section { padding-top: clamp(60px, 8vw, 120px); }

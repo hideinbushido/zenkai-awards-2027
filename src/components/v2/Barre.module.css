@@ -2,33 +2,33 @@
   position: fixed; inset: 0 0 auto 0; z-index: 50; height: 76px;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px;
   padding: 0 var(--g); color: var(--ivoire);
-  background: oklch(0.12 0.012 278 / 0.72); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  background: rgb(11 11 12 / 0.82); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
   border-bottom: 1px solid oklch(1 0 0 / 0.07);
   transition: transform .55s var(--ease-out), background-color .5s, border-color .5s;
 }
 .barre[data-cache] { transform: translateY(-110%); }
 /* En haut d'une page à héros plein écran, la barre se fond dans l'image */
-:global(html:has([data-plein-ecran])) .barre[data-haut] { background: linear-gradient(180deg, oklch(0.1 0.01 278 / 0.6), transparent); border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Sur l'accueil, le cadre porte déjà le logo et le bulletin : la barre attend qu'on quitte le cadre */
+:global(html:has([data-cadre])) .barre[data-haut] { transform: translateY(-110%); }
 .marque { justify-self: start; display: flex; padding: 8px 0; }
 .logo { display: block; height: 34px; width: auto; }
 .rubriques { display: flex; gap: 4px; }
 .rubrique {
   position: relative; padding: 12px 14px; text-decoration: none; color: var(--ivoire-2);
-  font: 600 15px/1 var(--f-texte), sans-serif; letter-spacing: 0.01em; transition: color .25s;
+  font: 600 14px/1 var(--f-txt); letter-spacing: 0.02em; transition: color .25s;
 }
 .rubrique::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px;
-  background: var(--spectre); background-size: 300% 100%; transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); }
+  background: var(--rouge); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); }
 .rubrique:hover, .rubrique[aria-current] { color: var(--ivoire); }
 .rubrique:hover::after, .rubrique[aria-current]::after { transform: scaleX(1); }
 .droite { justify-self: end; display: flex; align-items: center; gap: 12px; }
 .bulletin {
   display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 18px; border-radius: 12px; text-decoration: none;
-  font: 800 14.5px/1 var(--f-texte), sans-serif; color: var(--encre); background: var(--nacre); background-size: 240% 100%;
-  box-shadow: 4px 4px 0 -1px oklch(0.6 0.15 300), 4px 4px 0 0 oklch(0.2 0.02 272);
+  font: 700 14px/1 var(--f-txt); color: var(--n1); background: var(--ivoire); border-radius: 99px;
   transition: translate .2s var(--ease-out), box-shadow .2s var(--ease-out);
 }
-.bulletin:hover { translate: -1px -1px; box-shadow: 6px 6px 0 -1px oklch(0.6 0.15 300), 6px 6px 0 0 oklch(0.2 0.02 272); }
-.compteur { font: 400 11px/1 var(--f-large), sans-serif; padding: 7px 8px; border-radius: 8px; background: var(--encre); color: var(--ivoire); font-variant-numeric: tabular-nums; }
+.bulletin:hover { background: white; }
+.compteur { font: 700 12px/1 var(--f-txt); padding: 7px 9px; border-radius: 99px; background: var(--n1); color: var(--ivoire); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 1100px) { .rubrique { padding: 12px 9px; font-size: 14px; } .rubrique::after { left: 9px; right: 9px; } }
 /* Téléphone : la barre se réduit à la marque et au compte, la navigation passe en bas */

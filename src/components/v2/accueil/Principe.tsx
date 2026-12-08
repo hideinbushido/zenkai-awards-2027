@@ -27,8 +27,8 @@ export default function Principe() {
     });
   }, { scope: ref });
   return (
-    <section ref={ref} className={s.section} data-segment="Le principe" aria-labelledby="principe-titre">
-      <p className="v2-etiquette" data-app>Zenkai Anime Awards · deuxième édition</p>
+    <section ref={ref} className={s.section} data-segment="Prompteur" aria-labelledby="principe-titre">
+      <p className="p-etq" data-app><i className="p-air" aria-hidden />Prompteur · deuxième édition</p>
       <h2 id="principe-titre" className={`v2-affiche ${s.phrase}`}>
         {PHRASE.split(" ").map((m, i) => (
           <span key={i} className={s.mot} data-fort={FORTS.has(m) || undefined}>{m} </span>

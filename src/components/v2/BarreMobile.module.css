@@ -6,20 +6,19 @@
     position: fixed; z-index: 60; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
     height: var(--h); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
     border-radius: 24px; color: var(--ivoire-2);
-    background: oklch(0.13 0.012 278 / 0.82); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    background: rgb(11 11 12 / 0.88); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
     box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.1), 0 18px 40px -12px oklch(0 0 0 / 0.7);
     transition: transform .5s var(--ease-out), opacity .3s;
   }
-  :global(html:has([data-regarde])) .barre { transform: translateY(140%); opacity: 0; }
+  :global(html:has([data-regarde])) .barre, :global(html[data-sur-cadre]) .barre { transform: translateY(140%); opacity: 0; }
   /* La perle holo glisse sous l'onglet actif, avec un léger dépassement */
   .perle {
     position: absolute; top: 9px; left: 0; width: calc((100% - 0px) / 5); height: calc(var(--h) - 18px);
     display: grid; place-items: center; pointer-events: none; opacity: 0;
     transform: translateX(calc(var(--actif) * 100%)); transition: transform .55s cubic-bezier(.34, 1.45, .55, 1), opacity .3s;
   }
-  .perle::before { content: ""; width: 54px; height: 100%; border-radius: 16px;
-    background: var(--spectre); background-size: 300% 100%; opacity: 0.22; animation: v2-glisse 8s linear infinite;
-    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.25); }
+  .perle::before { content: ""; width: 54px; height: 100%; border-radius: 16px; background: rgb(245 242 236 / 0.1);
+    box-shadow: inset 0 -2px 0 var(--rouge); }
   .perle[data-visible] { opacity: 1; }
   .onglet {
     position: relative; z-index: 1; height: 100%; display: grid; place-content: center; justify-items: center; gap: 5px;
@@ -29,12 +28,12 @@
   .onglet:active { transform: scale(0.92); }
   .onglet svg { width: 23px; height: 23px; }
   .onglet[aria-current], .onglet[aria-expanded="true"] { color: var(--ivoire); }
-  .nom { font: 600 10.5px/1 var(--f-texte), sans-serif; letter-spacing: 0.02em; }
+  .nom { font: 600 10.5px/1 var(--f-txt); letter-spacing: 0.02em; }
   /* Le bulletin, au centre, sous l'emblème ZENKAI */
   .embleme { width: 30px; height: 30px; margin-top: -2px; background: url(/booster/img/embleme.png) center/contain no-repeat;
-    filter: drop-shadow(0 2px 6px oklch(0.8 0.12 85 / 0.45)); }
-  .onglet[data-centre] .nom { color: var(--or); }
-  .compteur { position: absolute; top: 6px; right: calc(50% - 30px); font: 700 9.5px/1 var(--f-texte), sans-serif;
+    filter: grayscale(1) brightness(1.6); }
+  .onglet[data-centre] .nom { color: var(--ivoire); }
+  .compteur { position: absolute; top: 6px; right: calc(50% - 30px); font: 700 9.5px/1 var(--f-txt);
     padding: 3px 5px; border-radius: 6px; background: var(--ivoire); color: var(--encre); font-variant-numeric: tabular-nums; }
 
   /* Tiroir « Plus » */
@@ -45,7 +44,7 @@
     display: block; position: fixed; z-index: 59; left: 0; right: 0; bottom: 0;
     padding: 14px 22px calc(110px + env(safe-area-inset-bottom));
     border-radius: 28px 28px 0 0; color: var(--ivoire);
-    background: linear-gradient(180deg, oklch(0.2 0.02 280), oklch(0.14 0.014 278));
+    background: #141416;
     box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), 0 -20px 60px -10px oklch(0 0 0 / 0.6);
     transform: translateY(105%); transition: transform .55s var(--ease-out);
   }
@@ -55,7 +54,7 @@
   .plus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .plus a {
     display: flex; align-items: center; min-height: 58px; padding: 0 16px; border-radius: 16px; text-decoration: none;
-    font: 700 16px/1.15 var(--f-texte), sans-serif; color: var(--ivoire); background: oklch(1 0 0 / 0.05);
+    font: 400 26px/1 var(--f-aff); text-transform: uppercase; color: var(--ivoire); background: oklch(1 0 0 / 0.05);
     box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.08);
     opacity: 0; translate: 0 14px; transition: opacity .4s, translate .5s var(--ease-out), background-color .2s;
   }

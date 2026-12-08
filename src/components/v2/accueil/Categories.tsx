@@ -28,11 +28,11 @@ export default function Categories() {
   const v = courant ? visuel(courant.id, courant.famille) : null;
 
   return (
-    <section className={s.section} data-segment="Les catégories" aria-labelledby="cat-titre">
+    <section className={s.section} data-segment="Programme" aria-labelledby="cat-titre">
       <header className={s.tete}>
-        <p className="v2-etiquette" data-app>Le bulletin 2027</p>
-        <h2 id="cat-titre" className="v2-affiche" data-app="voile">Vingt-cinq<br /><span className="v2-voix">façons de</span> trancher</h2>
-        <p className={s.intro} data-app>Chaque catégorie est un booster. Tu l&apos;ouvres, tu découvres les nominés, tu gardes une carte : c&apos;est ton vote.</p>
+        <p className="p-etq" data-app><i className="p-air" aria-hidden />Le programme · 25 catégories</p>
+        <h2 id="cat-titre" className="p-aff" data-app="voile">Ce soir on tranche</h2>
+        <p className={`p-txt ${s.intro}`} data-app>Chaque catégorie est un booster. Tu l&apos;ouvres, tu découvres les nominés, tu gardes une carte : c&apos;est ton vote.</p>
       </header>
 
       {/* Ordinateur */}

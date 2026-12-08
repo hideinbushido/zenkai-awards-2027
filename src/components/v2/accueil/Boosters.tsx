@@ -61,11 +61,11 @@ export default function Boosters() {
   }, []);
 
   return (
-    <section className={s.section} data-segment="Les boosters" aria-labelledby="boosters-titre">
+    <section className={s.section} data-segment="Loge" aria-labelledby="boosters-titre">
       <video className={s.fond} src="/booster/bg/zenkai_1.mp4" poster="/booster/bg/zenkai_1.jpg" autoPlay muted loop playsInline preload="none" aria-hidden />
       <div className={s.tete}>
-        <p className="v2-etiquette" data-app>Holo boosters · édition 2027</p>
-        <h2 id="boosters-titre" className="v2-affiche" data-app="voile">Un booster<br /><span className="v2-holo">par jour</span></h2>
+        <p className="p-etq" data-app><i className="p-air" aria-hidden />La loge · holo boosters</p>
+        <h2 id="boosters-titre" className="p-aff" data-app="voile">Un booster par jour</h2>
       </div>
       <ul ref={rail} className={s.eventail} data-survol={actif !== null || undefined}>
         {PACKS.map((p, i) => (
@@ -80,10 +80,10 @@ export default function Boosters() {
         ))}
       </ul>
       <div className={s.pied}>
-        <p data-app>Dix cartes par booster, d&apos;Éclat à Zenkai. Le premier de la journée est offert, les suivants s&apos;ouvrent avec des {JETON.plusieurs} gagnés en missions.</p>
+        <p className="p-txt" data-app>Dix cartes par booster, d&apos;Éclat à Zenkai. Le premier de la journée est offert, les suivants s&apos;ouvrent avec des {JETON.plusieurs} gagnés en missions.</p>
         <div className={s.actions} data-app style={{ "--i": 1 } as React.CSSProperties}>
-          <Link href="/booster" className="v2-bouton">Ouvrir mon booster du jour</Link>
-          <Link href="/missions" className="v2-lien">Gagner des {JETON.plusieurs}</Link>
+          <Link href="/booster" className="p-btn" data-plein>Ouvrir mon booster du jour</Link>
+          <Link href="/missions" className="p-btn">Gagner des {JETON.plusieurs}</Link>
         </div>
       </div>
     </section>

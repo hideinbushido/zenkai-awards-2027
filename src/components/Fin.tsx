@@ -2,28 +2,34 @@ import Link from "next/link";
 import { EDITION } from "@/data/edition";
 import s from "./Fin.module.css";
 
-// Acte 7 : le rendez-vous, révélé par en dessous quand la page se termine.
+// Le générique de fin : fixé sous la page, découvert quand elle remonte.
+const COLONNES = [
+  { titre: "Le site", liens: [["/categories", "Catégories"], ["/booster", "Booster"], ["/cartes", "Collection"], ["/collection", "Mon bulletin"]] },
+  { titre: "L'édition", liens: [["/palmares", "Palmarès 2026"], ["/equipe", "L'équipe"], ["/archives", "Archives"], ["/a-propos", "L'édition 2027"]] },
+  { titre: "Aide", liens: [["/faq", "FAQ et règlement"], ["/missions", "Missions"], ["/amis", "Mes amis"], ["/connexion", "Mon compte"]] },
+];
+
 export default function Fin() {
   return (
     <footer className={s.fin}>
       <div className={s.haut}>
-        <p className={s.rdv}>Zenkai Anime Awards</p>
-        <div className={s.colonne}>
-          <p className={s.texte}>Retrouve ton bulletin, les résultats de la cérémonie et les cartes de ta collection.</p>
-          <div className={s.actions}>
-            <Link href="/categories" className={s.bouton}>Voir les catégories</Link>
-            <a href={EDITION.tiktok} className={s.lien}>TikTok @ricokouame</a>
+        <p className={s.rdv}>Fin de l&apos;émission</p>
+        <nav className={s.colonnes} aria-label="Pied de page">
+          {COLONNES.map((c) => (
+            <div key={c.titre}>
+              <p className={s.titre}>{c.titre}</p>
+              {c.liens.map(([href, nom]) => <Link key={href} href={href}>{nom}</Link>)}
+            </div>
+          ))}
+          <div>
+            <p className={s.titre}>Le live</p>
+            <a href={EDITION.tiktok} target="_blank" rel="noopener">TikTok @ricokouame</a>
+            <span>{EDITION.votes} · votes</span>
+            <span>{EDITION.live} · live</span>
           </div>
-        </div>
+        </nav>
       </div>
-      <nav className={s.liens} aria-label="Pied de page">
-        <Link href="/categories">Catégories</Link>
-        <Link href="/palmares">Palmarès</Link>
-        <Link href="/equipe">Équipe</Link>
-        <Link href="/faq">FAQ et règlement</Link>
-        <Link href="/archives">Archives</Link><Link href="/amis">Mes amis</Link><Link href="/voter">Édition 2027</Link>
-      </nav>
-      <p className={s.geant} aria-hidden="true">ZENKAI</p>
+      <p className={s.geant} aria-hidden="true">Zenkai</p>
     </footer>
   );
 }

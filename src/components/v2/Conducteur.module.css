@@ -3,13 +3,13 @@
   position: fixed; z-index: 40; left: 50%; bottom: 22px; width: min(1080px, calc(100vw - 2 * var(--g)));
   display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 16px;
   height: 52px; padding: 0 18px 0 16px; border-radius: 16px; color: var(--ivoire-2);
-  background: oklch(0.12 0.012 278 / 0.7); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  background: rgb(11 11 12 / 0.82); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
   box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.09), 0 20px 50px -20px oklch(0 0 0 / 0.8);
   transform: translate(-50%, 160%); opacity: 0; transition: transform .7s var(--ease-out), opacity .4s;
 }
 .rail[data-visible] { transform: translate(-50%, 0); opacity: 1; }
 :global(html:has([data-regarde])) .rail { opacity: 0; pointer-events: none; }
-.direct { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; font: 400 10.5px/1 var(--f-large), sans-serif; letter-spacing: 0.24em; color: var(--ivoire); }
+.direct { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--f-txt); letter-spacing: 0.24em; color: var(--ivoire); }
 .direct i { width: 8px; height: 8px; border-radius: 50%; background: oklch(0.66 0.23 25); box-shadow: 0 0 0 3px oklch(0.66 0.23 25 / 0.25); animation: pouls 1.6s ease-in-out infinite; }
 @keyframes pouls { 50% { box-shadow: 0 0 0 6px oklch(0.66 0.23 25 / 0); } }
 .tc { font: 500 14px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ivoire); font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
@@ -18,17 +18,17 @@
 .piste li { position: relative; display: grid; align-items: center; min-width: 0; }
 .piste button {
   display: flex; align-items: center; gap: 7px; height: 100%; padding: 0 2px 4px; border: 0; background: none; cursor: pointer; min-width: 0;
-  font: 600 12px/1 var(--f-texte), sans-serif; color: var(--ivoire-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+  font: 600 12px/1 var(--f-txt); color: var(--ivoire-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
   transition: color .3s;
 }
 .jauge { position: absolute; left: 0; right: 0; bottom: 9px; height: 2px; border-radius: 2px; background: oklch(1 0 0 / 0.1); overflow: hidden; pointer-events: none; }
-.jauge span { position: absolute; inset: 0; transform-origin: left; background: var(--spectre); background-size: 300% 100%; animation: v2-glisse 8s linear infinite; }
+.jauge span { position: absolute; inset: 0; transform-origin: left; background: var(--rouge); }
 .repere { flex: none; width: 10px; height: 10px; border-radius: 3px; rotate: 45deg; background: var(--n1); box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / 0.3);
   transition: background-color .3s, box-shadow .3s, scale .3s; }
 .piste button:hover { color: var(--ivoire); }
 .piste button[data-passe] .repere { background: var(--or); box-shadow: none; }
 .piste button[aria-current] { color: var(--ivoire); }
-.piste button[aria-current] .repere { background: white; box-shadow: 0 0 0 4px oklch(0.6 0.16 300 / 0.45); scale: 1.2; }
+.piste button[aria-current] .repere { background: var(--rouge); box-shadow: 0 0 0 4px rgb(255 45 31 / 0.3); scale: 1.2; }
 
 /* Pastille « EN DIRECT » (téléphone) */
 .pastille { display: none; }
@@ -43,8 +43,8 @@
   }
   .pastille[data-visible] { transform: translate(-50%, 0); opacity: 1; }
   :global(html:has([data-nav][data-cache])) .pastille { top: 12px; }
-  .seg { font: 700 12.5px/1 var(--f-texte), sans-serif; white-space: nowrap; }
-  .ligne { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; transform-origin: left; background: var(--spectre); background-size: 300% 100%; }
+  .seg { font: 700 12.5px/1 var(--f-txt); white-space: nowrap; }
+  .ligne { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; transform-origin: left; background: var(--rouge); }
 }
 @media (prefers-reduced-motion: reduce) {
   .rail, .pastille { transition: none; }
