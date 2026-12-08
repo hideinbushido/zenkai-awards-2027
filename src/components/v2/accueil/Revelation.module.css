@@ -1,0 +1,59 @@
+.section { position: relative; z-index: 2; height: calc(var(--n) * 115svh + 160svh); background: var(--n0); }
+.scene { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate;
+  background: radial-gradient(60% 55% at 50% 55%, oklch(0.24 0.06 290 / 0.55), transparent 70%), var(--n0); }
+
+.ouverture { position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; text-align: center; gap: 20px; padding: 0 var(--g); }
+.ouverture h2 { font-size: var(--t-xxl); margin: 0; }
+.consigne { font: 500 var(--t-s)/1.4 var(--f-texte), sans-serif; color: var(--ivoire-2); margin: 0; }
+
+/* Les noms géants, derrière la carte */
+.noms { position: absolute; inset: 0 0 auto; z-index: 12; display: grid; place-items: start center; padding-top: clamp(84px, 11svh, 120px); pointer-events: none; }
+.nom { grid-area: 1 / 1; margin: 0; padding: 0 var(--g); text-align: center; font-size: clamp(56px, 7.4vw, 132px); max-width: 18ch;
+  background: var(--spectre); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: v2-glisse 8s linear infinite; opacity: 0.9; }
+
+.embleme { position: absolute; left: 50%; top: 59%; z-index: 2; width: 46vmin; height: 46vmin; margin: -23vmin 0 0 -23vmin;
+  background: url(/booster/img/embleme.png) center/contain no-repeat; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 40px oklch(0.85 0.12 85 / 0.6)); }
+
+.cartes { position: absolute; inset: 0; z-index: 10; margin: 0; padding: 0; list-style: none; perspective: 1400px; }
+.carte { position: absolute; left: 50%; top: 59%; width: clamp(210px, 23vw, 360px); aspect-ratio: 1200 / 1676;
+  margin-left: calc(clamp(210px, 23vw, 360px) / -2); margin-top: calc(clamp(210px, 23vw, 360px) * -0.698); transform-style: preserve-3d; will-change: transform; }
+.face, .dos { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 4.5% / 3.2%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 40px 80px -30px oklch(0 0 0 / 0.9); }
+.dos { transform: rotateY(180deg); }
+.legende { display: none; }
+
+.details { position: absolute; z-index: 20; right: var(--g); bottom: clamp(90px, 12svh, 140px); display: grid; }
+.detail { grid-area: 1 / 1; margin: 0; display: grid; gap: 8px; justify-items: end; font: 800 var(--t-m)/1 var(--f-texte), sans-serif; color: var(--ivoire); }
+
+.eclair { position: absolute; inset: 0; z-index: 25; background: radial-gradient(circle at 50% 50%, white, oklch(0.95 0.03 300) 60%); opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+
+.fin { position: absolute; z-index: 40; right: var(--g); bottom: clamp(90px, 12svh, 140px); display: grid; gap: 18px; justify-items: end; opacity: 0; visibility: hidden; }
+.fin p { margin: 0; font: 600 var(--t-s)/1.3 var(--f-texte), sans-serif; color: var(--ivoire-2); }
+
+@media (max-width: 900px) {
+  .section { height: calc(var(--n) * 95svh + 140svh); }
+  .ouverture h2 { font-size: clamp(64px, 20vw, 96px); }
+  .carte { width: 58vw; margin-left: -29vw; margin-top: -40.5vw; top: 46%; }
+  .noms { inset: 0; place-items: end center; padding: 0 0 19svh; }
+  .embleme { top: 46%; }
+  .nom { font-size: clamp(40px, 12.5vw, 64px); opacity: 1; }
+  .details { left: 0; right: 0; bottom: 13svh; justify-items: center; }
+  .detail { justify-items: center; font-size: 15px; gap: 4px; }
+  .detail :global(.v2-etiquette) { display: none; }
+  .fin { left: var(--g); right: var(--g); bottom: 110px; justify-items: center; text-align: center; }
+}
+
+/* Animations réduites : pas de scène figée, les cartes se posent en grille avec leur nom */
+@media (prefers-reduced-motion: reduce) {
+  .section { height: auto; }
+  .scene { position: relative; height: auto; overflow: visible; padding: var(--section) var(--g); display: grid; gap: 40px; }
+  .ouverture { position: static; }
+  .noms, .embleme, .details, .eclair { display: none; }
+  .nom { animation: none; }
+  .cartes { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px; perspective: none; }
+  .carte { position: relative; left: auto; top: auto; width: auto; margin: 0; translate: none; }
+  .dos { display: none; }
+  .legende { display: block; position: absolute; top: 100%; margin-top: 8px; font: 700 14px/1.2 var(--f-texte), sans-serif; }
+  .fin { position: static; opacity: 1; visibility: visible; justify-items: start; margin-top: 30px; }
+}

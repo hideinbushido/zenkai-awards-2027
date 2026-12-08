@@ -3,9 +3,12 @@ import { Archivo, Michroma, Onest } from "next/font/google";
 import localFont from "next/font/local";
 import Defilement from "@/components/Defilement";
 import Fin from "@/components/Fin";
-import Nav from "@/components/Nav";
+import Barre from "@/components/v2/Barre";
+import BarreMobile from "@/components/v2/BarreMobile";
+import Apparition from "@/components/v2/Apparition";
 import FondGlobal from "@/components/webgl/FondGlobal";
 import "./globals.css";
+import "./v2.css";
 
 const large = Michroma({ weight: "400", subsets: ["latin"], variable: "--f-large" });
 const texte = Onest({ subsets: ["latin"], variable: "--f-texte" });
@@ -22,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${large.variable} ${texte.variable} ${display.variable} ${serif.variable}`}>
       <body>
         <div className="grain" aria-hidden="true" />
-        <Nav />
+        <Barre />
         <Defilement>
           <div className="contenu">
             <FondGlobal />
@@ -30,6 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <Fin />
         </Defilement>
+        <BarreMobile />
+        <Apparition />
       </body>
     </html>
   );

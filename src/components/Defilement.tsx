@@ -18,13 +18,14 @@ export default function Defilement({ children }: { children: ReactNode }) {
     if (reduit()) return;
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
     instance.current=lenis;
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tic = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tic);
     gsap.ticker.lagSmoothing(0);
     return () => {
       gsap.ticker.remove(tic);
-      instance.current=null;lenis.destroy();
+      instance.current=null;delete (window as unknown as { __lenis?: Lenis }).__lenis;lenis.destroy();
     };
   }, []);
   return <>{children}</>;
