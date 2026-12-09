@@ -61,7 +61,6 @@ export default function Rayons() {
           <p className="p-etq"><i className="p-air" aria-hidden />Meilleur animé d&apos;action · les nominés</p>
           <h2 id="rayons-titre" className={`p-aff ${s.titre}`}>Allume un <span className="p-holo">rayon</span></h2>
         </div>
-        <p className={`p-txt ${s.consigne}`}>Touche un rayon : il s&apos;allume et l&apos;extrait du nominé démarre.</p>
       </header>
 
       <ol className={s.rayons} aria-label="Les nominés">
