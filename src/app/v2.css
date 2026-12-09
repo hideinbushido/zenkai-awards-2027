@@ -1,57 +1,107 @@
-/* ZENKAI 2027 · « Plateau » — le site est le plateau de la cérémonie en direct.
-   Noir de plateau, ivoire, un seul rouge « ON AIR ». Le holo est réservé aux cartes et aux boosters.
+/* ZENKAI 2027 · « Nacre Prisme »
+   Fond blanc nacré aux reflets pastel, encre graphite pour lire,
+   la feuille holo pour la matière (cadre, boutons, stickers, sachets),
+   la réfraction (rose et cyan décalés) pour les grandes lettres, le spectre pour les 25 trophées.
    Polices : Tanker (affiche, capitales condensées) et Switzer (texte, interface). */
 
 :root {
-  --n0: #070708;            /* coulisses */
-  --n1: #0b0b0c;            /* plateau */
-  --n2: #141416;            /* surfaces */
-  --n3: #26252a;            /* filets */
-  --ivoire: #f5f2ec;
-  --ivoire-2: #b9b4ab;
-  --ivoire-3: #8c8880;
-  --rouge: #ff2d1f;         /* tally : à l'antenne */
-  --or: #f5f2ec;            /* compat : repères passés */
+  --perle: #f4f1f6;          /* fond */
+  --perle-2: #ebe6f0;        /* fond appuyé */
+  --surface: #ffffff;        /* planches, cartes */
+  --filet: rgb(22 20 27 / 0.11);
+  --encre-1: #16141b;        /* texte principal */
+  --encre-2: #4a4456;        /* texte courant */
+  --encre-3: #776f84;        /* étiquettes */
+  --rose: #ff3c82;           /* réfraction côté rouge */
+  --cyan: #1eb9ff;           /* réfraction côté bleu */
+  --ombre: 0 30px 70px -32px rgb(70 40 100 / 0.45);
   --f-aff: var(--f-tanker), "Anton", Impact, sans-serif;
   --f-txt: var(--f-switzer), system-ui, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --t-xxl: clamp(64px, 11.5vw, 210px);
   --t-xl: clamp(54px, 9vw, 150px);
   --t-l: clamp(40px, 5.4vw, 80px);
   --t-m: clamp(28px, 3vw, 44px);
   --t-s: clamp(17px, 1.4vw, 20px);
-  --g: clamp(20px, 7.2vw, 104px);   /* gouttière = largeur du bord du cadre */
+  --g: clamp(20px, 6.6vw, 96px);
   --section: clamp(88px, 10vw, 140px);
+  /* La feuille holo : spectre pastel + trame de diffraction + paillettes */
+  --holo-spectre: repeating-linear-gradient(105deg, #ffb0dc 0px, #ffe9a8 60px, #b2ffdc 120px, #9edcff 180px, #cdb1ff 240px, #ffb0dc 300px);
+  /* version encrée pour les lettres sur fond clair : mêmes teintes, plus profondes */
+  --holo-encre: repeating-linear-gradient(105deg, #e2408e 0px, #e39a12 60px, #12a876 120px, #1a86d8 180px, #7d4ee0 240px, #e2408e 300px);
+  --holo-trame: repeating-linear-gradient(15deg, #fff 0 2px, #d6d6de 2px 5px);
+  --holo-paillettes: url(/visuels/holo/paillettes.webp);
 }
+@property --hx { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
-/* Les pages refaites (data-v2) passent sur le plateau */
-.contenu:has([data-v2]) { background: var(--n1); color: var(--ivoire); border-radius: 0; }
-[data-v2] { color: var(--ivoire); font-family: var(--f-txt); }
-[data-v2] ::selection { background: var(--rouge); color: white; }
+/* Les pages refaites (data-v2) posent le fond nacré et ses reflets.
+   Les reflets sont fixés à l'écran (background-attachment: fixed) : chaque section les reprend là où la précédente les laisse,
+   ce qui donne un seul fond continu, même quand une section passe par-dessus la plaque épinglée. */
+:root {
+  --fond-nacre:
+    radial-gradient(40vw 40vw at 6% 8%, rgb(207 233 255 / .8) 0, transparent 70%),
+    radial-gradient(36vw 36vw at 94% 14%, rgb(255 214 236 / .8) 0, transparent 70%),
+    radial-gradient(44vw 44vw at 70% 92%, rgb(220 208 255 / .8) 0, transparent 70%),
+    radial-gradient(36vw 36vw at 10% 88%, rgb(212 255 233 / .75) 0, transparent 70%),
+    #f4f1f6;
+}
+.contenu:has([data-v2]) { background: var(--perle); color: var(--encre-1); }
+.contenu:has([data-v2]) > .fond-global { display: none; }
+[data-v2] { position: relative; color: var(--encre-1); font-family: var(--f-txt); background: var(--fond-nacre); background-attachment: fixed; }
+[data-v2] > section { background: var(--fond-nacre); background-attachment: fixed; }
+[data-v2] ::selection { background: #cdb1ff; color: var(--encre-1); }
 
 /* Typographie */
-.p-aff, .v2-affiche { font-family: var(--f-aff); font-weight: 400; text-transform: uppercase; line-height: 0.88; letter-spacing: 0.005em; }
-.p-etq, .v2-etiquette { display: inline-flex; align-items: center; gap: 10px; font: 600 12px/1 var(--f-txt); letter-spacing: 0.3em; text-transform: uppercase; color: var(--ivoire-3); }
-.p-txt { font: 400 var(--t-s)/1.45 var(--f-txt); color: var(--ivoire-2); }
-.p-air { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--rouge); box-shadow: 0 0 0 4px rgb(255 45 31 / 0.25); animation: p-pouls 1.6s ease-in-out infinite; }
-@keyframes p-pouls { 50% { box-shadow: 0 0 0 7px rgb(255 45 31 / 0); } }
-@keyframes v2-glisse { to { background-position: 300% 0; } }
+.p-aff { font-family: var(--f-aff); font-weight: 400; text-transform: uppercase; line-height: 0.88; letter-spacing: 0.005em; }
+.p-etq { display: inline-flex; align-items: center; gap: 10px; font: 600 12px/1 var(--f-txt); letter-spacing: 0.28em; text-transform: uppercase; color: var(--encre-3); }
+.p-txt { font: 400 var(--t-s)/1.45 var(--f-txt); color: var(--encre-2); }
+/* Le point prismatique (remplace le voyant rouge) */
+.p-air { flex: none; width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(90deg, var(--rose), var(--cyan)); }
+/* La réfraction : encre avec un bord rose et un bord cyan */
+.p-refr { color: var(--encre-1); text-shadow: -0.035em 0 0 rgb(255 60 130 / 0.72), 0.035em 0 0 rgb(30 185 255 / 0.72); }
+.p-refr-trait { color: transparent; -webkit-text-stroke: 1.5px var(--encre-1); text-shadow: none;
+  filter: drop-shadow(-3px 0 0 rgb(255 60 130 / 0.55)) drop-shadow(3px 0 0 rgb(30 185 255 / 0.55)); }
 
-/* Boutons : pilules de régie */
-.p-btn, .v2-bouton {
+/* La feuille holo sur un texte : la lumière glisse avec le défilement */
+.p-holo {
+  background: var(--holo-paillettes) 0 0 / 260px, var(--holo-encre), var(--holo-trame);
+  background-size: 260px, 600px 100%, 100% 100%;
+  background-position: 0 0, var(--hx) 0, 0 0;
+  background-blend-mode: soft-light, multiply, normal;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: p-holo-defile linear both; animation-timeline: view();
+}
+@keyframes p-holo-defile { from { --hx: -300px; } to { --hx: 300px; } }
+@supports not (animation-timeline: view()) { .p-holo { animation: p-holo-defile 10s ease-in-out infinite alternate; } }
+/* Le même matériau en surface (plaque, pilules, stickers, étiquettes) */
+.p-feuille {
+  background: var(--holo-paillettes) 0 0 / 220px, var(--holo-spectre), var(--holo-trame);
+  background-size: 220px, 600px 100%, 100% 100%;
+  background-position: 0 0, var(--hx) 0, 0 0;
+  background-blend-mode: screen, multiply, normal;
+}
+
+/* Boutons */
+.p-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px;
-  border-radius: 99px; border: 1px solid rgb(245 242 236 / 0.35); background: none; color: var(--ivoire);
-  font: 600 15px/1 var(--f-txt); text-decoration: none; cursor: pointer; white-space: nowrap;
-  transition: background-color .25s, border-color .25s, color .25s, scale .15s;
+  border-radius: 99px; border: 0; background: var(--encre-1); color: #fff;
+  font: 650 15px/1 var(--f-txt); text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: --hx .6s var(--ease-out), background-color .25s, box-shadow .3s, scale .15s;
   -webkit-tap-highlight-color: transparent;
 }
-.p-btn:hover, .v2-bouton:hover { border-color: var(--ivoire); }
-.p-btn:active, .v2-bouton:active { scale: 0.97; }
-.p-btn[data-plein], .v2-bouton { background: var(--ivoire); color: var(--n1); border-color: var(--ivoire); }
-.p-btn[data-plein]:hover, .v2-bouton:hover { background: white; }
-.p-btn:focus-visible, .v2-bouton:focus-visible { outline: 2px solid var(--rouge); outline-offset: 3px; }
-.v2-lien { display: inline-flex; align-items: center; min-height: 48px; color: var(--ivoire); text-decoration: none; font: 600 15px/1 var(--f-txt); border-bottom: 1px solid rgb(245 242 236 / 0.3); }
+.p-btn:hover { background: #2a2733; }
+.p-btn:active { scale: 0.97; }
+.p-btn[data-plein] {
+  color: var(--encre-1);
+  background: var(--holo-paillettes) 0 0 / 200px, var(--holo-spectre), var(--holo-trame);
+  background-size: 200px, 600px 100%, 100% 100%; background-position: 0 0, var(--hx) 0, 0 0; background-blend-mode: screen, multiply, normal;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(22 20 27 / 0.08), 0 8px 18px -8px rgb(70 40 100 / 0.4);
+}
+.p-btn[data-plein]:hover { --hx: 180px; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(22 20 27 / 0.1), 0 12px 26px -10px rgb(120 80 200 / 0.55); }
+.p-btn[data-clair] { background: rgb(255 255 255 / 0.9); color: var(--encre-1); box-shadow: 0 0 0 1px var(--filet); }
+.p-btn[data-clair]:hover { background: #fff; }
+.p-btn:focus-visible { outline: 2px solid var(--encre-1); outline-offset: 3px; }
+.v2-lien { display: inline-flex; align-items: center; min-height: 48px; color: var(--encre-1); text-decoration: none; font: 650 15px/1 var(--f-txt); border-bottom: 1px solid var(--filet); }
 
 /* Apparitions (Apparition.tsx pose data-vu) */
 [data-v2] [data-app] { opacity: 0; translate: 0 24px; transition: opacity .8s var(--ease-out), translate .8s var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
@@ -60,6 +110,6 @@
 [data-v2] [data-app="voile"][data-vu] { clip-path: inset(0 0 0 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .p-air { animation: none; }
+  .p-holo { animation: none; }
   [data-v2] [data-app] { opacity: 1; translate: none; clip-path: none; transition: none; }
 }

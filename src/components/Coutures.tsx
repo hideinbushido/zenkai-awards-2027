@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { gsap, ScrollTrigger, reduit, useGSAP } from "@/lib/gsap";
 
 // Coutures de l'accueil : les sections se fondent les unes dans les autres au lieu de se couper.
-// - l'opening reste épinglé pendant que l'index monte par-dessus, et s'assombrit en partant ;
+// - l'opening reste épinglé pendant que l'index monte par-dessus, et se fond dans la nacre en partant ;
 // - chaque grand titre entre en se dévoilant, lié au défilement.
 export default function Coutures() {
   const repere = useRef<HTMLSpanElement>(null);
@@ -19,7 +19,7 @@ export default function Coutures() {
       ScrollTrigger.create({ trigger: heros, start: "top top", end: "bottom top", pin: true, pinSpacing: false });
       const sortie = gsap.timeline({ scrollTrigger: { trigger: heros, start: "top top", end: "bottom top", scrub: 0.6 } });
       const video = heros.querySelector("video");
-      if (video) sortie.to(video, { scale: 1.14, filter: "brightness(0.28) saturate(0.8)", ease: "none" }, 0);
+      if (video) sortie.to(video, { scale: 1.12, ease: "none" }, 0);
       sortie.to(heros.querySelectorAll(":scope > div, :scope > footer"), { yPercent: -35, opacity: 0, ease: "none" }, 0);
     }
 

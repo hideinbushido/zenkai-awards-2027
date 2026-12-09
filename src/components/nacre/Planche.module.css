@@ -1,0 +1,28 @@
+.section { position: relative; padding: var(--section) var(--g); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.texte { display: grid; gap: 18px; }
+.texte h2 { margin: 0; font-size: var(--t-l); }
+.texte :global(.p-txt) { margin: 0; max-width: 42ch; }
+.actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 6px; }
+.compte { font: 650 14px/1 var(--f-txt); color: var(--encre-3); font-variant-numeric: tabular-nums; }
+
+.planche { list-style: none; margin: 0; padding: clamp(20px, 2.6vw, 34px); display: flex; flex-wrap: wrap; gap: 14px 12px;
+  border-radius: 28px; background-color: var(--surface); box-shadow: var(--ombre);
+  background-image: radial-gradient(circle, #e8e3ee 1.2px, transparent 1.3px); background-size: 22px 22px; }
+.sticker, .vide { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px; border-radius: 99px; text-decoration: none;
+  font: 400 clamp(22px, 2vw, 28px)/1 var(--f-aff); text-transform: uppercase; color: var(--encre-1); rotate: var(--r);
+  -webkit-tap-highlight-color: transparent; transition: rotate .3s var(--ease-out), translate .3s var(--ease-out), box-shadow .3s; }
+.sticker { box-shadow: 0 0 0 5px #fff, 0 0 0 6px #e5dfec, 0 6px 12px -4px rgb(70 40 100 / .25); }
+.sticker small { font: 650 12px/1 var(--f-txt); text-transform: none; opacity: .75; }
+.sticker:hover { rotate: 0deg; translate: 0 -3px; box-shadow: 0 0 0 5px #fff, 0 0 0 6px #e5dfec, 0 14px 22px -8px rgb(70 40 100 / .35); }
+.vide { color: #a59fb0; border: 2px dashed #d6cfe0; background: rgb(255 255 255 / .6); }
+.vide:hover { color: var(--encre-1); border-color: var(--encre-3); }
+.sticker:focus-visible, .vide:focus-visible { outline: 2px solid var(--encre-1); outline-offset: 6px; }
+
+@media (max-width: 900px) {
+  .section { grid-template-columns: 1fr; padding: 88px 20px; }
+  .texte h2 { font-size: clamp(48px, 14vw, 68px); }
+  .planche { gap: 10px 8px; padding: 18px; }
+  .sticker, .vide { height: 42px; padding: 0 14px; font-size: 21px; }
+  .sticker small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sticker, .vide { transition: none; } }

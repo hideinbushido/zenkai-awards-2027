@@ -1,0 +1,41 @@
+.section { position: relative; padding: var(--section) var(--g); display: grid; gap: clamp(28px, 4vw, 48px); }
+.tete { display: grid; gap: 16px; }
+.tete h2 { font-size: var(--t-xl); margin: 0; }
+.intro { margin: 0; max-width: 52ch; }
+
+.bandes { list-style: none; margin: 0; padding: 0; display: flex; gap: 3px; height: clamp(380px, 34vw, 500px);
+  border-radius: 20px; overflow: hidden; box-shadow: var(--ombre); }
+.bande { flex: 1 1 0; min-width: 0; background: hsl(var(--h) 92% 72%); transition: flex-grow .6s var(--ease-out), background-color .4s; }
+.bande[data-actif] { flex-grow: 10; background: hsl(var(--h) 90% 68%); }
+.bande a { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 100%; padding: 0 0 16px;
+  color: var(--encre-1); text-decoration: none; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.bande:not([data-actif]) a:hover { background: rgb(255 255 255 / 0.25); }
+.bande a:focus-visible { outline: 3px solid var(--encre-1); outline-offset: -3px; }
+.nom { writing-mode: vertical-rl; rotate: 180deg; font: 400 clamp(16px, 1.5vw, 22px)/1 var(--f-aff); text-transform: uppercase; white-space: nowrap; }
+.bande[data-actif] a { justify-content: flex-start; align-items: stretch; flex-direction: column-reverse; padding: 22px 24px 24px; gap: 10px; }
+.bande[data-actif] .nom { writing-mode: horizontal-tb; rotate: 0deg; font-size: clamp(40px, 4.6vw, 76px); line-height: .9; white-space: normal; position: relative; z-index: 1;
+  animation: montee .5s var(--ease-out) both; }
+.detail { position: absolute; inset: 0; padding: 22px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.famille { position: relative; z-index: 1; font: 650 12px/1 var(--f-txt); letter-spacing: .2em; text-transform: uppercase; }
+.ouvrir { position: relative; z-index: 1; padding: 9px 14px; border-radius: 99px; background: #fff; font: 650 13px/1 var(--f-txt); }
+.carte { position: absolute; right: -6%; top: 14%; width: min(56%, 220px); aspect-ratio: 5 / 7; object-fit: cover; border-radius: 10px; rotate: 6deg;
+  box-shadow: 0 0 0 5px #fff, 0 24px 40px -16px rgb(40 20 60 / .5); animation: carte .6s var(--ease-out) both; }
+@keyframes montee { from { opacity: 0; translate: 0 20px; } }
+@keyframes carte { from { opacity: 0; translate: 30px 10px; rotate: 14deg; } }
+
+/* Téléphone : un rail horizontal, la bande active prend la largeur de l'écran */
+@media (max-width: 760px) {
+  .section { padding-left: 0; padding-right: 0; }
+  .tete, .section > :global(.v2-lien) { margin: 0 var(--g); }
+  .tete h2 { font-size: clamp(52px, 15vw, 76px); }
+  .bandes { height: 440px; border-radius: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; gap: 2px; box-shadow: none; }
+  .bandes::-webkit-scrollbar { display: none; }
+  .bande { flex: none; width: 40px; transition: width .55s var(--ease-out); }
+  .bande[data-actif] { width: 62vw; }
+  .nom { font-size: 17px; }
+  .bande[data-actif] .nom { font-size: 46px; }
+  .carte { width: 50%; right: -4%; top: 12%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bande, .bande[data-actif] .nom, .carte { transition: none; animation: none; }
+}

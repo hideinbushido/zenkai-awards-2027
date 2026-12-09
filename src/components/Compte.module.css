@@ -2,15 +2,15 @@
 .connexion, .compte {
   display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
   font-size: 14px; padding: 6px 8px 6px 6px; border-radius: 999px;
-  background: oklch(1 0 0 / 0.07); color: var(--ivoire, #f4f1ec);
-  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.14);
+  background: rgb(255 255 255 / 0.85); color: var(--encre-1, #16141b);
+  box-shadow: inset 0 0 0 1px rgb(22 20 27 / 0.12);
   transition: box-shadow 150ms ease;
 }
 .connexion { padding: 0 18px; height: 44px; font-weight: 600; }
-.connexion:hover, .compte:hover { box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.4); }
+.connexion:hover, .compte:hover { box-shadow: inset 0 0 0 1px rgb(22 20 27 / 0.35); }
 .jetons {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 999px;
-  background: oklch(0 0 0 / 0.35); color: oklch(0.96 0.02 85); font-weight: 700; font-variant-numeric: tabular-nums;
+  background: #16141b; color: oklch(0.96 0.02 85); font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .piece {
   width: 16px; height: 16px; border-radius: 50%;

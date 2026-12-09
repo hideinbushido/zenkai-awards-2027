@@ -1,0 +1,46 @@
+.section { position: relative; padding: var(--section) var(--g); display: grid; gap: 28px; }
+.tete { display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.titre { margin: 14px 0 0; font-size: var(--t-xl); }
+.consigne { margin: 0; max-width: 32ch; }
+
+.rayons { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; height: clamp(420px, 40vw, 600px); }
+.rayon { flex: 1 1 0; min-width: 0; transition: flex-grow .7s var(--ease-out); }
+.rayon[data-actif] { flex-grow: 6; }
+.rayon button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 18px; overflow: hidden; cursor: pointer;
+  background: #ddd; color: #fff; -webkit-tap-highlight-color: transparent; transition: transform .25s var(--ease-out), box-shadow .4s; }
+.rayon:not([data-actif]) button:hover { transform: translateY(-6px); }
+.rayon button:active { transform: scale(.98); }
+.rayon button:focus-visible { outline: 3px solid var(--encre-1); outline-offset: 3px; }
+.rayon img, .flux { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.rayon img { filter: grayscale(1) contrast(.95) brightness(1.05); transition: filter .5s; }
+/* la teinte du rayon, posée sur l'image éteinte */
+.rayon button::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(transparent 25%, hsl(var(--h) 92% 66% / .9)); mix-blend-mode: multiply; transition: opacity .5s; }
+.rayon[data-actif] img { filter: none; }
+.rayon[data-actif] button { box-shadow: 0 30px 70px -30px hsl(var(--h) 80% 50% / .7), 0 0 0 3px #fff; }
+.rayon[data-actif] button::before { background: linear-gradient(transparent 55%, rgb(0 0 0 / .55)); mix-blend-mode: normal; }
+.flux { z-index: 0; animation: allume .6s var(--ease-out) both; }
+@keyframes allume { from { opacity: 0; filter: brightness(2.5) saturate(0); } }
+.nom { position: absolute; z-index: 2; left: 50%; bottom: 16px; translate: -50% 0; writing-mode: vertical-rl; rotate: 180deg;
+  font: 400 clamp(18px, 1.7vw, 26px)/1 var(--f-aff); text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 10px rgb(0 0 0 / .35); }
+.rayon[data-actif] .nom { left: 24px; bottom: 22px; translate: none; writing-mode: horizontal-tb; rotate: 0deg; font-size: clamp(36px, 4vw, 64px); white-space: normal; text-align: left; line-height: .9;
+  animation: montee .5s var(--ease-out) both; }
+@keyframes montee { from { opacity: 0; translate: 0 16px; } }
+
+.pied { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.info { margin: 0; display: grid; gap: 4px; }
+.info b { font: 400 30px/1 var(--f-aff); text-transform: uppercase; }
+.info span { font: 500 15px/1.3 var(--f-txt); color: var(--encre-3); }
+
+@media (max-width: 760px) {
+  .section { padding: 88px 16px; gap: 18px; }
+  .titre { font-size: clamp(52px, 15vw, 72px); }
+  .rayons { height: 64svh; gap: 5px; }
+  .rayon[data-actif] { flex-grow: 9; }
+  .rayon button { border-radius: 12px; }
+  .nom { font-size: 15px; bottom: 10px; }
+  .rayon[data-actif] .nom { left: 14px; right: 14px; bottom: 14px; font-size: 28px; }
+  .pied { flex-direction: column; align-items: stretch; }
+  .info b { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .rayon, .flux, .rayon[data-actif] .nom { transition: none; animation: none; } }

@@ -13,7 +13,7 @@ export default function Fin() {
   return (
     <footer className={s.fin}>
       <div className={s.haut}>
-        <p className={s.rdv}>Fin de l&apos;émission</p>
+        <p className={s.rdv}>À très vite</p>
         <nav className={s.colonnes} aria-label="Pied de page">
           {COLONNES.map((c) => (
             <div key={c.titre}>
@@ -29,7 +29,7 @@ export default function Fin() {
           </div>
         </nav>
       </div>
-      <p className={s.geant} aria-hidden="true">Zenkai</p>
+      <p className={`${s.geant} p-holo`} aria-hidden="true">Zenkai</p>
     </footer>
   );
 }

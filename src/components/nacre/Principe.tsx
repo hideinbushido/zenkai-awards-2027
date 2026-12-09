@@ -5,7 +5,7 @@ import { gsap, reduit, useGSAP } from "@/lib/gsap";
 import s from "./Principe.module.css";
 
 // Le principe : la phrase s'allume mot après mot sous la main du lecteur (lié au défilement),
-// puis la fiche de l'édition se pose en bas, en plaques.
+// les mots forts sont réfractés, puis la fiche de l'édition se pose en bas, en plaques blanches.
 const PHRASE = "Pas de jury. Pas d'algorithme. Vingt-cinq boosters, une carte par fan, et un seul live pour tout révéler.";
 const FORTS = new Set(["jury.", "d'algorithme.", "Vingt-cinq", "boosters,", "live"]);
 
@@ -27,11 +27,11 @@ export default function Principe() {
     });
   }, { scope: ref });
   return (
-    <section ref={ref} className={s.section} data-segment="Prompteur" aria-labelledby="principe-titre">
-      <p className="p-etq" data-app><i className="p-air" aria-hidden />Prompteur · deuxième édition</p>
-      <h2 id="principe-titre" className={`v2-affiche ${s.phrase}`}>
+    <section ref={ref} className={s.section} aria-labelledby="principe-titre">
+      <p className="p-etq" data-app><i className="p-air" aria-hidden />Le principe · deuxième édition</p>
+      <h2 id="principe-titre" className={`p-aff ${s.phrase}`}>
         {PHRASE.split(" ").map((m, i) => (
-          <span key={i} className={s.mot} data-fort={FORTS.has(m) || undefined}>{m} </span>
+          <span key={i} className={`${s.mot}${FORTS.has(m) ? " p-refr" : ""}`}>{m} </span>
         ))}
       </h2>
       <ul className={s.fiche}>
