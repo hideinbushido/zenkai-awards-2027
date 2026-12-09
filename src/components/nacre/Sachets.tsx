@@ -5,15 +5,18 @@ import { JETON } from "@/lib/jetons";
 import s from "./Sachets.module.css";
 
 // LES SACHETS — un booster par jour.
-// Des sachets en film holo transparent, rangés en arc. Ordinateur : celui sous la souris se soulève, s'incline
+// Des sachets en feuille métallisée froissée (argent, rose, or), sertis en haut et en bas,
+// avec un panneau nacré holo au centre, rangés en arc. Ordinateur : celui sous la souris se soulève, s'incline
 // et sa feuille holo suit la main. Téléphone : on fait glisser les sachets ; celui du centre se redresse.
-const PACKS = [
-  { id: "bleach", nom: "Bleach" },
-  { id: "black-clover", nom: "Black Clover" },
-  { id: "fire-force", nom: "Fire Force" },
-  { id: "multi", nom: "Toutes les séries" },
-  { id: "hells-paradise", nom: "Hell's Paradise" },
-  { id: "marriagetoxin", nom: "Marriagetoxin" },
+// Trois finitions de feuille, reprises de la référence de Rico : argent (Archive), rose (Éclat), or (Édition or).
+const FINITIONS = { argent: "Archive", rose: "Éclat", or: "Édition or" } as const;
+const PACKS: { id: string; nom: string; finition: keyof typeof FINITIONS }[] = [
+  { id: "bleach", nom: "Bleach", finition: "argent" },
+  { id: "black-clover", nom: "Black Clover", finition: "rose" },
+  { id: "fire-force", nom: "Fire Force", finition: "or" },
+  { id: "multi", nom: "Toutes les séries", finition: "argent" },
+  { id: "hells-paradise", nom: "Hell's Paradise", finition: "rose" },
+  { id: "marriagetoxin", nom: "Marriagetoxin", finition: "or" },
 ];
 
 export default function Sachets() {
@@ -66,12 +69,15 @@ export default function Sachets() {
       <ul ref={rail} className={s.rail}>
         {PACKS.map((p, i) => (
           <li key={p.id} style={{ "--d": i - mil, "--i": i } as React.CSSProperties} data-centre={centre === i || undefined}>
-            <Link href="/booster" className={s.sachet} aria-label={`Booster ${p.nom}`} onPointerMove={incliner} onPointerLeave={lacher}>
-              <span className={`${s.film} p-feuille`} aria-hidden />
-              <span className={s.haut}><img src="/booster/img/embleme.png" alt="" />Zenkai 2027</span>
-              <span className={s.fenetre}><img src={`/visuels/paquets/${p.id}.webp`} alt="" width={640} height={644} loading="lazy" decoding="async" draggable={false} /></span>
-              <b className={s.nom}>{p.nom}</b>
-              <span className={s.bas}>Holo booster · 10 cartes</span>
+            <Link href="/booster" className={s.sachet} data-finition={p.finition} aria-label={`Booster ${p.nom}, finition ${FINITIONS[p.finition]}`} onPointerMove={incliner} onPointerLeave={lacher}>
+              <span className={s.reflet} aria-hidden />
+              <span className={`${s.panneau} p-feuille`}>
+                <span className={s.marque}><img src="/booster/img/embleme.png" alt="" /><b className="p-refr">Zenkai</b></span>
+                <span className={s.sous}>Anime Awards 2027</span>
+                <span className={s.fenetre}><img src={`/visuels/paquets/${p.id}.webp`} alt="" width={640} height={644} loading="lazy" decoding="async" draggable={false} /></span>
+                <b className={`${s.nom} p-refr`}>{p.nom}</b>
+                <span className={s.pastille}><span>{FINITIONS[p.finition]}</span></span>
+              </span>
             </Link>
           </li>
         ))}
