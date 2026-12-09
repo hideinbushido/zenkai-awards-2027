@@ -1,0 +1,94 @@
+.page { padding: calc(76px + clamp(40px, 6vw, 90px)) var(--g) var(--section); display: grid; gap: clamp(72px, 9vw, 140px); }
+.entete { display: grid; gap: 18px; }
+.entete h1 { margin: 0; font-size: clamp(64px, 11vw, 190px); }
+.entete :global(.p-txt) { margin: 0; max-width: 54ch; }
+.sauts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.sauts a { font: 650 14px/1 var(--f-txt); color: var(--encre-1); text-decoration: none; padding: 13px 16px; border-radius: 99px; background: rgb(255 255 255 / .8); box-shadow: 0 0 0 1px var(--filet); }
+.sauts a:hover { background: #fff; }
+.sauts .bulletin { margin-left: auto; background: var(--encre-1); color: #fff; }
+
+/* Une boîte = une famille */
+.boite { --m1: #aab0bd; --m2: #fbfcfe; --m3: #868d9c; --teinte: #dfe9ff;
+  --h: clamp(250px, 24vw, 340px);   /* hauteur d'un sachet */
+  display: grid; gap: 22px; scroll-margin-top: 100px; }
+.boite[data-finition="rose"] { --m1: #dc74b9; --m2: #ffe6f5; --m3: #b8459a; --teinte: #ffd3ee; }
+.boite[data-finition="or"] { --m1: #ccad62; --m2: #fff8de; --m3: #a5823b; --teinte: #fff0c4; }
+.boite[data-finition="bleu"] { --m1: #6fa8e6; --m2: #e6f3ff; --m3: #4b84cc; --teinte: #d6ebff; }
+/* La caisse : l'intérieur de la boîte, d'où les sachets dépassent.
+   Au-delà de six catégories, deux rangs : celui du fond est surélevé, comme dans une vraie boîte de boosters. */
+.caisse { position: relative; margin-top: calc(var(--h) * 0.7); height: calc(var(--h) * 0.62); }
+.boite[data-rangs="2"] .caisse { margin-top: calc(var(--h) * 0.95); }
+.caisse::before { content: ""; position: absolute; inset: 0; border-radius: 14px 14px 22px 22px;
+  background: linear-gradient(#cfc7da, #e8e2ee); box-shadow: inset 0 18px 30px -10px rgb(40 20 60 / .35); }
+.rangee { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 14px; list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 12px; height: var(--h); }
+.rangee[data-fond] { z-index: 1; bottom: calc(14px + var(--h) * 0.3); scale: .94; transform-origin: 50% 100%; filter: brightness(.94); }
+.rangee:has(li[data-actif]) { z-index: 3; filter: none; }
+.rangee { pointer-events: none; }
+.rangee li { pointer-events: auto; position: relative; isolation: isolate; flex: 0 1 calc(var(--h) * 0.6); min-width: 0; }
+.sachet { position: absolute; inset: 0; display: block; padding: 12% 7%; border-radius: 3px 3px 2px 2px; color: var(--encre-1); text-decoration: none;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .22) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, var(--m1), var(--m2) 8%, var(--m3) 18%, var(--m2) 30%, var(--m1) 44%, var(--m2) 58%, var(--m3) 72%, var(--m2) 86%, var(--m1));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55), 0 -6px 18px -8px rgb(40 20 60 / .4);
+  translate: 0 calc(var(--i) * 0px); transition: translate .55s var(--ease-out), scale .55s var(--ease-out), box-shadow .4s;
+  -webkit-tap-highlight-color: transparent; container-type: inline-size; }
+.sachet::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8%; z-index: 1;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / .75) 0 1.5px, rgb(0 0 0 / .14) 1.5px 3.5px), linear-gradient(90deg, var(--m1), var(--m2) 40%, var(--m3));
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 6px 100%;
+          mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 6px 100%; }
+.panneau { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4cqw; padding: 7cqw 6cqw; border-radius: 6cqw; overflow: hidden;
+  box-shadow: inset 0 0 0 1.6cqw rgb(255 255 255 / .8); }
+.panneau::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(255 255 255 / .42); }
+.marque { display: flex; align-items: center; gap: 2cqw; font: 700 6cqw/1 var(--f-txt); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+.marque img { width: 9cqw; height: 9cqw; }
+.nom { font: 400 15cqw/.88 var(--f-aff); text-transform: uppercase; text-align: center; min-height: 1.76em; display: grid; place-items: center; }
+.fenetre { flex: 1; width: 100%; border-radius: 999px 999px 6cqw 6cqw; overflow: hidden; box-shadow: 0 0 0 2cqw #fff; }
+.fenetre img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.pastille { display: flex; justify-content: center; width: 100%; }
+.pastille span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3cqw 5cqw; border-radius: 99px; border: 1px solid var(--encre-1);
+  background: var(--teinte); font: 700 5.6cqw/1 var(--f-txt); letter-spacing: .12em; text-transform: uppercase; }
+
+/* le sachet sorti de la boîte */
+.rangee li[data-actif] { z-index: 3; }
+.rangee li[data-actif] .sachet { translate: 0 -58%; scale: 1.12; box-shadow: inset 0 0 0 1px #fff, 0 40px 60px -20px rgb(40 20 60 / .55); }
+.rangee:has(li[data-actif]) li:not([data-actif]) .sachet { translate: 0 6%; }
+.sachet:focus-visible { outline: 3px solid var(--encre-1); outline-offset: 3px; }
+
+/* catégorie votée : le sachet est ouvert, la carte gardée dépasse */
+.rangee li[data-vote] .sachet::before { -webkit-mask: linear-gradient(#000, #000); mask: none; clip-path: polygon(0 60%, 10% 20%, 22% 70%, 35% 10%, 48% 65%, 60% 25%, 72% 75%, 85% 15%, 100% 55%, 100% 100%, 0 100%); }
+.sortie { position: absolute; z-index: -1; left: 14%; width: 72%; top: 0; translate: 0 -34%; rotate: -4deg; border-radius: 6px;
+  box-shadow: 0 0 0 3px #fff, 0 10px 20px -8px rgb(40 20 60 / .5); transition: translate .55s var(--ease-out); }
+.rangee li[data-actif] .sortie { translate: 0 -95%; rotate: -8deg; }
+
+/* la façade imprimée de la boîte, devant les sachets : c'est elle qui porte le nom de la famille */
+.facade { position: absolute; left: -8px; right: -8px; bottom: -10px; height: calc(var(--h) * 0.46); z-index: 4; border-radius: 6px 6px 22px 22px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 0 clamp(18px, 2.4vw, 34px) clamp(14px, 1.6vw, 22px);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgb(0 0 0 / .08), 0 24px 50px -26px rgb(70 40 100 / .55); }
+.facade::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgb(255 255 255 / .35); }
+.impression { margin: 0; font-size: clamp(54px, 7vw, 120px); line-height: .8; }
+.texte { margin: 8px 0 0; font: 500 15px/1.3 var(--f-txt); color: var(--encre-2); }
+.mention { font: 700 13px/1 var(--f-txt); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; padding-bottom: 6px; }
+
+/* Téléphone : chaque rang se fait glisser de côté ; premier appui sort le sachet, second appui ouvre la catégorie */
+@media (max-width: 900px) {
+  .page { padding-left: 0; padding-right: 0; gap: 72px; }
+  .entete { padding: 0 var(--g); }
+  .entete h1 { font-size: clamp(60px, 17vw, 96px); }
+  .sauts { flex-wrap: nowrap; overflow-x: auto; margin: 10px calc(var(--g) * -1) 0; padding: 0 var(--g); scrollbar-width: none; }
+  .sauts::-webkit-scrollbar { display: none; }
+  .sauts a { flex: none; }
+  .boite { --h: 240px; }
+  .caisse, .boite[data-rangs="2"] .caisse { margin: calc(var(--h) * 0.7) 12px 0; height: calc(var(--h) * 0.62); }
+  .boite[data-rangs="2"] .caisse { margin-top: calc(var(--h) * 1.05); }
+  .rangee { left: 0; right: 0; height: calc(var(--h) * 1.7); justify-content: flex-start; align-items: flex-end; overflow-x: auto; overflow-y: hidden; padding: 0 18px;
+    scrollbar-width: none; overscroll-behavior-x: contain; }
+  .rangee::-webkit-scrollbar { display: none; }
+  .rangee li { flex: 0 0 calc(var(--h) * 0.6); height: var(--h); }
+  .boite:not([data-rangs="2"]) .rangee:only-of-type { justify-content: safe center; }
+  .rangee li[data-actif] .sachet { translate: 0 -52%; scale: 1.04; }
+  .facade { left: 0; right: 0; bottom: -10px; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 6px; }
+  .impression { font-size: 46px; }
+  .texte { font-size: 13px; }
+  .mention { font-size: 10px; padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sachet, .sortie { transition: none; } }
