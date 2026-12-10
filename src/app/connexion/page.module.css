@@ -28,3 +28,6 @@
 .champ:focus-visible { outline: 2px solid var(--irise-violet); outline-offset: 2px; }
 .ok { padding: var(--e4); border-radius: 14px; background: var(--fond-2); }
 .erreur { color: oklch(0.5 0.17 25); font-size: 14.5px; }
+
+.oauth:disabled { opacity: .45; cursor: not-allowed; }
+.bientot { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--encre-douce, #5f586b); }
