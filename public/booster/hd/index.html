@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zenkai 2027 · Révélation</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>
+@font-face{font-family:Tanker;src:url(fonts/Tanker-Regular.woff2)}
+@font-face{font-family:Switzer;src:url(fonts/Switzer-Variable.woff2);font-weight:100 900}
+html,body{margin:0;height:100%;background:#050409;overflow:hidden;color:#f4f1f6;font-family:Switzer,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#etiquette{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:6px;pointer-events:none;text-align:center}
+#etiquette b{font:400 clamp(28px,4.2vh,44px)/.9 Tanker,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--c,#fff);
+  text-shadow:-.04em 0 0 rgb(255 60 130/.75),.04em 0 0 rgb(30 185 255/.75),0 0 24px var(--c)}
+#etiquette span{font:600 13px/1.2 Switzer;letter-spacing:.22em;text-transform:uppercase;color:#cfc8da}
+#etiquette b span{display:inline-block;font:inherit;letter-spacing:inherit;color:inherit}
+#consigne{position:fixed;left:0;right:0;top:calc(16px + env(safe-area-inset-top));text-align:center;font:600 12px Switzer;letter-spacing:.24em;text-transform:uppercase;color:#a79fb5;pointer-events:none}
+#passer{position:fixed;right:16px;top:calc(14px + env(safe-area-inset-top));height:40px;padding:0 16px;border-radius:99px;border:1px solid #ffffff2e;background:#ffffff14;color:#f4f1f6;font:650 13px Switzer;cursor:pointer;backdrop-filter:blur(8px)}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Révélation de la carte"></canvas>
+<p id="consigne">Touche la carte</p>
+<div id="etiquette" aria-live="polite"></div>
+<button id="passer" type="button">Passer</button>
+<script src="../vendor/gsap.min.js"></script>
+<script src="../cards.js"></script>
+<script src="../audio.js"></script>
+<script type="module">
+import { Revelation } from "./revelation.js";
+const LABEL = { eclat: "Éclat", prisme: "Prisme", spectre: "Spectre", mirage: "Mirage", zenkai: "Zenkai" };
+const TEINTE = { eclat: "#efe9dc", prisme: "#ffb6ec", spectre: "#9c86ff", mirage: "#d9ccff", zenkai: "#ffc861" };
+const POOL = window.ZK_CARDS.cards.map(c => ({ ...c, full: "../" + c.base + "full.webp" }));
+const q = new URLSearchParams(location.search);
+const deck = (q.get("deck") || "BLEACH-001,BLEACH-015,BLEACH-027,BLEACH-043,BLEACH-059").split(",").map(id => POOL.find(c => c.id === id)).filter(Boolean);
+const R = new Revelation(document.getElementById("scene"));
+window.__R = R;
+const etq = document.getElementById("etiquette"), consigne = document.getElementById("consigne"), passer = document.getElementById("passer");
+let i = 0, etat = "", tl = null;
+async function arriver() {
+  etat = "arrive"; etq.innerHTML = ""; consigne.textContent = "";
+  await R.charger(deck[i]);
+  R.arriver(); setTimeout(() => { etat = "pret"; consigne.textContent = "Touche la carte"; }, 700);
+}
+function reveler() {
+  etat = "revele-en-cours"; consigne.textContent = ""; window.ZKA?.init?.();
+  const c = deck[i];
+  tl = R.reveler(c.rarity);
+  tl.call(() => {
+    etat = "revele";
+    etq.style.setProperty("--c", TEINTE[c.rarity]);
+    etq.innerHTML = `<b>${[...LABEL[c.rarity]].map(l => `<span>${l}</span>`).join("")}</b><span>${c.name} · ${c.anime}</span>`;
+    gsap.from("#etiquette b span", { opacity: 0, y: 14, filter: "blur(6px)", stagger: .05, duration: .5, ease: "power3.out" });
+    gsap.from("#etiquette > span", { opacity: 0, duration: .6, delay: .3 });
+    consigne.textContent = i < deck.length - 1 ? "Touche pour la suivante" : "";
+  });
+  window.__tl = tl;
+}
+function suivante() {
+  if (i >= deck.length - 1) return;
+  etat = "part"; etq.innerHTML = "";
+  R.partir().call(() => { i++; arriver(); });
+}
+document.getElementById("scene").addEventListener("click", () => { if (etat === "pret") reveler(); else if (etat === "revele") suivante(); });
+passer.onclick = () => { if (tl && etat === "revele-en-cours") tl.progress(1); };
+window.__go = { arriver, reveler, suivante, etat: () => etat };
+arriver();
+</script>
+</body>
+</html>
