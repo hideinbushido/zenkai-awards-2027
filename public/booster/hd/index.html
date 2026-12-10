@@ -29,6 +29,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <script src="../audio.js"></script>
 <script type="module">
 import { Revelation } from "./revelation.js";
+const SPECIAL = { genga: "Genga", sakuga: "Sakuga", celluloid: "Celluloid", sumi: "Sumi", hanga: "Hanga", reiatsu: "Reiatsu", ekonte: "Ekonte" };
 const LABEL = { eclat: "Éclat", prisme: "Prisme", spectre: "Spectre", mirage: "Mirage", zenkai: "Zenkai" };
 const TEINTE = { eclat: "#efe9dc", prisme: "#ffb6ec", spectre: "#9c86ff", mirage: "#d9ccff", zenkai: "#ffc861" };
 const POOL = window.ZK_CARDS.cards.map(c => ({ ...c, full: "../" + c.base + "full.webp" }));
@@ -46,11 +47,11 @@ async function arriver() {
 function reveler() {
   etat = "revele-en-cours"; consigne.textContent = ""; window.ZKA?.init?.();
   const c = deck[i];
-  tl = R.reveler(c.rarity);
+  tl = R.reveler(c.rarity, c.special);
   tl.call(() => {
     etat = "revele";
     etq.style.setProperty("--c", TEINTE[c.rarity]);
-    etq.innerHTML = `<b>${[...LABEL[c.rarity]].map(l => `<span>${l}</span>`).join("")}</b><span>${c.name} · ${c.anime}</span>`;
+    etq.innerHTML = `<b>${[...LABEL[c.rarity]].map(l => `<span>${l}</span>`).join("")}</b><span>${c.special ? SPECIAL[c.special] + " · " : ""}${c.name} · ${c.anime}</span>`;
     gsap.from("#etiquette b span", { opacity: 0, y: 14, filter: "blur(6px)", stagger: .05, duration: .5, ease: "power3.out" });
     gsap.from("#etiquette > span", { opacity: 0, duration: .6, delay: .3 });
     consigne.textContent = i < deck.length - 1 ? "Touche pour la suivante" : "";

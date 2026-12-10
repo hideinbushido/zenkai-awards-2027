@@ -71,16 +71,64 @@ void main(){
 const FACE = () => new THREE.ShaderMaterial({
   transparent: true,
   uniforms: { uMap: { value: null }, uT: { value: 0 }, uHolo: { value: 0.22 }, uSweep: { value: -1 }, uChaud: { value: 0 }, uTilt: { value: new THREE.Vector2() },
-    uSpec: { value: 0 }, uCol: { value: new THREE.Color(1, 1, 1) }, uFlou: { value: 0 } },
+    uSpec: { value: 0 }, uCol: { value: new THREE.Color(1, 1, 1) }, uFlou: { value: 0 },
+    uSp: { value: 0 }, uSpMode: { value: 0 }, uTx: { value: new THREE.Vector2(1 / 600, 1 / 838) } },
   vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `${GLSL}varying vec2 vUv;uniform sampler2D uMap;uniform float uT,uHolo,uSweep,uChaud,uSpec,uFlou;uniform vec2 uTilt;uniform vec3 uCol;
+  fragmentShader: `${GLSL}varying vec2 vUv;uniform sampler2D uMap;uniform float uT,uHolo,uSweep,uChaud,uSpec,uFlou,uSp,uSpMode;uniform vec2 uTilt,uTx;uniform vec3 uCol;
+float lum(vec2 p){return dot(texture2D(uMap,p).rgb,vec3(.3,.59,.11));}
+float traits(vec2 p){vec2 e=uTx*1.3;
+ float gx=lum(p+vec2(e.x,0.))-lum(p-vec2(e.x,0.)),gy=lum(p+vec2(0.,e.y))-lum(p-vec2(0.,e.y));
+ return smoothstep(.06,.28,length(vec2(gx,gy)));}
+vec3 papier(vec2 p){return vec3(.8,.78,.74)*(.93+.07*vnoise(p*vec2(420.,90.)))*(.97+.03*fbm(p*14.));}
 void main(){
  vec2 uv=vUv;
  vec2 q=(uv-.5)*vec2(${(CW / CH).toFixed(4)},1.);
  float d=sdRB(q,vec2(${(CW / CH / 2).toFixed(4)},.5),.035);
  if(d>0.)discard;
  vec4 c=texture2D(uMap,uv);
+ // netteté : les cartes font 600 px de large, on rend les contours plus francs
+ vec3 flou=(texture2D(uMap,uv+vec2(uTx.x,0.)).rgb+texture2D(uMap,uv-vec2(uTx.x,0.)).rgb+texture2D(uMap,uv+vec2(0.,uTx.y)).rgb+texture2D(uMap,uv-vec2(0.,uTx.y)).rgb)*.25;
+ c.rgb=clamp(c.rgb+(c.rgb-flou)*.45,0.,1.);
  if(uFlou>0.){vec4 s=vec4(0.);for(int i=0;i<8;i++){float a=float(i)*.785;s+=texture2D(uMap,uv+vec2(cos(a),sin(a))*uFlou*.012);}c=mix(c,s/8.,min(1.,uFlou*1.5));}
+ // les spécialités : la face apparaît d'abord dans l'état de sa technique, puis se résout (uSp de 1 à 0)
+ float k=uSp;int sp=int(uSpMode+.5);
+ if(sp>0&&k>.001){
+  if(sp==1){ // GENGA : le dessin clé au crayon, la couleur monte depuis le bas
+   vec3 cr=papier(uv)*(1.-traits(uv)*.85);
+   float w=(1.-uv.y)*.85+fbm(uv*5.)*.3;
+   float m=smoothstep(k*1.15-.1,k*1.15,w);
+   c.rgb=mix(cr,c.rgb,m)+vec3(1.,.85,.55)*exp(-pow((w-k*1.15+.05)*30.,2.))*.9*step(.02,k);
+  }else if(sp==2){ // SAKUGA : flou de mouvement vers le centre et images en négatif, comme une image d'impact
+   vec3 s=vec3(0.);vec2 dir=(uv-vec2(.5,.48));for(int i=0;i<8;i++)s+=texture2D(uMap,uv-dir*float(i)*.012*k).rgb;
+   c.rgb=mix(c.rgb,s/8.,k);
+   float f=step(.5,fract(k*5.5))*step(.3,k);c.rgb=mix(c.rgb,vec3(1.)-c.rgb,f*.92);
+  }else if(sp==3){ // CELLULOID : le cellulo posé sur une table lumineuse, projecteur qui vacille, rayures de pellicule
+   vec3 cal=texture2D(uMap,uv+vec2(.025,-.012)*k).rgb;
+   c.rgb=mix(c.rgb,c.rgb*1.35+vec3(.22,.18,.1)+cal*.25,k)*(1.-k*.12*step(.5,fract(uT*13.)));
+   float ray=step(.988,hash(vec2(floor(uv.x*260.),floor(uT*24.))));c.rgb+=vec3(.9,.85,.7)*ray*k*.6;
+  }else if(sp==4){ // SUMI : l'encre se répand dans le papier et révèle l'image
+   float b=fbm(uv*3.2+3.)*.75+(1.-length((uv-vec2(.5,.45))*vec2(1.3,1.)))*.55;
+   float m=smoothstep(k-.03,k+.03,b);
+   float bord=exp(-pow((b-k)*22.,2.))*step(.02,k);
+   c.rgb=mix(papier(uv),c.rgb,m)*(1.-bord*.85);
+  }else if(sp==5){ // HANGA : l'estampe, une plaque de couleur après l'autre, d'abord décalées puis calées
+   float o=k*.045;
+   vec3 pl=vec3(texture2D(uMap,uv+vec2(o,-o*.4)).r,texture2D(uMap,uv+vec2(-o*.8,o*.5)).g,texture2D(uMap,uv+vec2(o*.2,o)).b);
+   pl=mix(pl,floor(pl*4.+.5)/4.,smoothstep(.15,.6,k));
+   vec3 pa=papier(uv);
+   vec3 r=vec3(k<.85?pl.r:pa.r,k<.6?pl.g:pa.g,k<.35?pl.b:pa.b);
+   c.rgb=mix(c.rgb,r*(.9+.1*vnoise(uv*vec2(60.,300.))),smoothstep(0.,.12,k));
+  }else if(sp==6){ // REIATSU : la pression spirituelle fait vibrer la face, des veines de lumière la traversent
+   float v=pow(fbm(uv*vec2(5.,9.)+vec2(0.,-uT*1.6)),3.);
+   c.rgb+=uCol*v*k*3.;c.rgb*=1.-k*.25;
+  }else if(sp==7){ // EKONTE : le storyboard, trois cases au crayon qui passent en couleur l'une après l'autre
+   float cs=2.-floor(uv.y*3.);float f=fract(uv.y*3.);
+   float vue=step(cs/3.,1.-k*1.02);
+   vec3 cr=papier(uv)*(1.-traits(uv)*.8);
+   float cadre=max(smoothstep(.015,.0,f),smoothstep(.985,1.,f));cadre=max(cadre,smoothstep(.02,.0,min(uv.x,1.-uv.x)));
+   c.rgb=mix(cr*(1.-cadre*.85),c.rgb*(1.-cadre*.5*k),vue);
+  }
+ }
  float lum=dot(c.rgb,vec3(.3,.59,.11));
  // feuille holo : la teinte dépend de l'angle de la carte
  float hh=fract(uv.x*.7+uv.y*.5+uTilt.x*.9-uTilt.y*.6+uT*.02);vec3 rb=mix(mix(vec3(1.,.55,.85),vec3(.5,.85,1.),smoothstep(0.,.5,hh)),vec3(1.,.85,.5),smoothstep(.5,1.,hh));
@@ -90,7 +138,8 @@ void main(){
  float s=(uv.x+(1.-uv.y)*.55)-uSweep*1.9+.3;
  c.rgb+=mix(vec3(1.,.97,.9),spectre(uv.y+uT*.1)*1.2,uSpec)*exp(-s*s*90.)*.7;
  // chaleur : la carte sort blanche de lumière puis refroidit
- c.rgb=c.rgb*(1.+uChaud*2.2)+uCol*uChaud*.9;
+ float ch=uChaud*(1.-step(.5,uSpMode)*uSp*.85);
+ c.rgb=c.rgb*(1.+ch*2.2)+uCol*ch*.9;
  // liseré lumineux le long du bord
  c.rgb+=uCol*smoothstep(-.012,0.,d)*(.25+uChaud*2.);
  gl_FragColor=vec4(c.rgb,1.);
@@ -143,6 +192,20 @@ void main(){
  }
  gl_FragColor=vec4(c.rgb+em,1.);
 }`,
+});
+
+/* ---------- l'aura autour de la carte (Reiatsu) */
+const AURA = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uT: { value: 0 }, uA: { value: 0 }, uCol: { value: new THREE.Color(.6, .7, 1) } },
+  vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `${GLSL}varying vec2 vUv;uniform float uT,uA;uniform vec3 uCol;
+void main(){vec2 q=(vUv-.5)*vec2(${(CW * 1.6).toFixed(3)},${(CH * 1.45).toFixed(3)});
+ float d=sdRB(q,vec2(${(CW / 2).toFixed(3)},${(CH / 2).toFixed(3)}),.07);
+ float n=fbm(vec2(q.x*3.,q.y*2.-uT*2.6))*.8+fbm(vec2(q.x*7.,q.y*5.-uT*4.))*.4;
+ float f=exp(-max(d,0.)*(5.-n*3.))*smoothstep(-.02,.02,d)*n*(.6+.4*smoothstep(-1.,1.,q.y));
+ float bordP=smoothstep(0.,.18,min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y)));
+ gl_FragColor=vec4(uCol*f*uA*2.2*bordP,1.);}`,
 });
 
 /* ---------- les éclats du dos (Zenkai) */
@@ -223,9 +286,9 @@ void main(){vec2 c=gl_PointCoord-.5;float d=length(c);gl_FragColor=vec4(uCol*vA*
 /* ---------- post-production finale : onde de choc, brume de chaleur, aberration, grain, vignette */
 const FINAL = {
   uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uChroma: { value: .0015 }, uOndeR: { value: 0 }, uOndeA: { value: 0 }, uBrume: { value: 0 },
-    uGrain: { value: .045 }, uVig: { value: .9 }, uExpo: { value: 1 }, uAsp: { value: 1 }, uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, .95, .85) } },
+    uGrain: { value: .045 }, uVig: { value: .9 }, uExpo: { value: 1 }, uVitesse: { value: 0 }, uAsp: { value: 1 }, uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, .95, .85) } },
   vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `${GLSL}varying vec2 vUv;uniform sampler2D tDiffuse;uniform float uT,uChroma,uOndeR,uOndeA,uBrume,uGrain,uVig,uAsp,uFlash,uExpo;uniform vec3 uFlashCol;
+  fragmentShader: `${GLSL}varying vec2 vUv;uniform sampler2D tDiffuse;uniform float uT,uChroma,uOndeR,uOndeA,uBrume,uGrain,uVig,uAsp,uFlash,uExpo,uVitesse;uniform vec3 uFlashCol;
 void main(){
  vec2 uv=vUv;vec2 d=(uv-.5)*vec2(uAsp,1.);float r=length(d);
  float o=uOndeA*exp(-pow((r-uOndeR)*9.,2.));
@@ -234,6 +297,7 @@ void main(){
  vec2 off=(uv-.5)*(uChroma+o*.02+uBrume*.006);
  vec3 c=vec3(texture2D(tDiffuse,uv+off).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-off).b);
  c=c*uExpo+uFlashCol*uFlash;
+ if(uVitesse>0.){float a=atan(d.y,d.x);float l=smoothstep(.72,1.,hash(vec2(floor(a*70.),floor(uT*18.))))*smoothstep(.28,.75,r);c=mix(c,vec3(1.),l*uVitesse*.85);}
  c*=mix(1.,smoothstep(1.25,.25,r),uVig*.55);
  c+=(hash(vUv*vec2(1920.,1080.)+fract(uT)*91.)-.5)*uGrain;
  gl_FragColor=vec4(c,1.);
@@ -242,7 +306,7 @@ void main(){
 
 export class Revelation {
   constructor(canvas, ui = {}) {
-    this.ui = ui;
+    this.ui = ui; this.pause = !!ui.pause;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping;
     this.scene = new THREE.Scene();
@@ -252,9 +316,10 @@ export class Revelation {
 
     const fond = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), FOND); fond.frustumCulled = false; fond.renderOrder = -10; this.scene.add(fond);
     this.rayons = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), RAYONS); this.rayons.position.z = -1.2; this.scene.add(this.rayons);
-    this.poussiere = poussiere(); this.scene.add(this.poussiere);
+    this.poussiere = poussiere(innerWidth < 700 ? 380 : 700); this.scene.add(this.poussiere);
 
     this.carte = new THREE.Group(); this.scene.add(this.carte);
+    this.aura = new THREE.Mesh(new THREE.PlaneGeometry(CW * 1.6, CH * 1.45), AURA); this.aura.position.z = -.06; this.carte.add(this.aura);
     this.pivot = new THREE.Group(); this.carte.add(this.pivot);
     const geo = new THREE.PlaneGeometry(CW, CH);
     this.face = new THREE.Mesh(geo, FACE()); this.face.rotation.y = Math.PI; this.face.position.z = -.004;
@@ -270,14 +335,17 @@ export class Revelation {
     this.composer.addPass(new OutputPass());
 
     this.tilt = { x: 0, y: 0, tx: 0, ty: 0 };
-    addEventListener("pointermove", e => { if (e.pointerType === "mouse") { this.tilt.tx = (e.clientX / innerWidth - .5) * 2; this.tilt.ty = (e.clientY / innerHeight - .5) * 2; } });
+    addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) { this.tilt.tx = (e.clientX / innerWidth - .5) * 2; this.tilt.ty = (e.clientY / innerHeight - .5) * 2; } });
+    addEventListener("pointerup", e => { if (e.pointerType !== "mouse") { this.tilt.tx = 0; this.tilt.ty = 0; } });
+    // téléphone Android : l'inclinaison du téléphone bouge la lumière (iOS demande une permission, on s'en passe)
+    addEventListener("deviceorientation", e => { if (e.gamma == null) return; this.tilt.tx = Math.max(-1, Math.min(1, e.gamma / 30)); this.tilt.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 30)); });
     addEventListener("resize", () => this.taille()); this.taille();
     this.horloge = new THREE.Clock(); this.t = 0;
     // mode film (pour les captures) : l'horloge avance image par image
     this.film = new URLSearchParams(location.search).has("film");
     if (this.film) { gsap.ticker.remove(gsap.updateRoot); this.tg = 0; window.__image = (dt = 1 / 30) => { this.tg += dt; gsap.updateRoot(this.tg); this.image(dt); }; }
     else { const boucle = () => { this.image(); this.raf = requestAnimationFrame(boucle); }; boucle(); }
-    this.dosTex = this.tex("../img/dos.webp");
+    this.dosTex = this.tex(new URL("../img/dos.webp", import.meta.url).href);
     this.dos.material.uniforms.uMap.value = this.dosTex;
     this.eclats = eclats(this.dosTex); this.pivot.add(this.eclats);
   }
@@ -290,15 +358,19 @@ export class Revelation {
     this.bloom.resolution.set(w / 2, h / 2);
     this.camera.aspect = asp; this.camera.updateProjectionMatrix();
     const tan = Math.tan(THREE.MathUtils.degToRad(15));
-    const parH = (CH / .78) / 2 / tan, parL = (CW / .86) / 2 / (tan * asp);
+    const dpr = this.renderer.getPixelRatio();
+    const hMax = Math.min(asp < .75 ? .64 : .74, (838 * 1.7 / dpr) / h);          // au plus 1,7 fois sa taille réelle à l'écran
+    const parH = (CH / hMax) / 2 / tan, parL = (CW / (asp < .75 ? .8 : .86)) / 2 / (tan * asp);
+    this.cam.y = CH * (asp < .75 ? .11 : .07) * -1;   // la carte remonte un peu pour laisser la place au nom en bas
     this.cam.z = Math.max(parH, parL);
     FOND.uniforms.uAsp.value = asp; this.final.uniforms.uAsp.value = asp;
     this.poussiere.material.uniforms.uPx.value = this.renderer.getPixelRatio() * Math.min(1.4, h / 700);
   }
 
   image(pas) {
+    if (this.pause && pas === undefined) { this.horloge.getDelta(); return; }
     const dt = pas ?? Math.min(this.horloge.getDelta(), .05); this.t += dt; const t = this.t;
-    FOND.uniforms.uT.value = t; RAYONS.uniforms.uT.value = t; this.final.uniforms.uT.value = t;
+    FOND.uniforms.uT.value = t; RAYONS.uniforms.uT.value = t; AURA.uniforms.uT.value = t; this.final.uniforms.uT.value = t;
     this.poussiere.material.uniforms.uT.value = t;
     this.face.material.uniforms.uT.value = t; this.dos.material.uniforms.uT.value = t;
     const T = this.tilt; T.x += (T.tx - T.x) * .06; T.y += (T.ty - T.y) * .06;
@@ -308,7 +380,7 @@ export class Revelation {
     // caméra : légère respiration à la main + secousses
     const C = this.cam, s = C.secoue;
     this.camera.position.set(C.x + Math.sin(t * .7) * .015 * C.main + (Math.sin(t * 61.) ) * s * .015, C.y + Math.sin(t * .9 + 1) * .012 * C.main + (Math.sin(t * 47. + 2.)) * s * .015, C.z + C.dz);
-    this.camera.lookAt(C.x * .5, C.y * .5, 0);
+    this.camera.lookAt(C.x * .5, C.y, 0);
     this.composer.render(dt);
   }
 
@@ -325,10 +397,10 @@ export class Revelation {
     this.carte.position.set(0, 0, 0);
     this.face.rotation.y = Math.PI; this.face.position.z = -.004; this.face.visible = true;
     this.dos.visible = true; this.eclats.visible = false; this.eclats.material.uniforms.uK.value = 0;
-    F.uHolo.value = .22; F.uSweep.value = -1; F.uChaud.value = 0; F.uSpec.value = 0; F.uFlou.value = 0;
+    F.uHolo.value = .22; F.uSweep.value = -1; F.uSp.value = 0; F.uSpMode.value = 0; F.uChaud.value = 0; F.uSpec.value = 0; F.uFlou.value = 0;
     D.uFilet.value = 0; D.uFissure.value = 0; D.uBrule.value = 0; D.uLueur.value = 0;
     RAYONS.uniforms.uA.value = 0; RAYONS.uniforms.uSpec.value = 0; FOND.uniforms.uDim.value = 0;
-    Object.assign(this.final.uniforms, {}); const U = this.final.uniforms; U.uOndeA.value = 0; U.uBrume.value = 0; U.uFlash.value = 0; U.uChroma.value = .0015; U.uExpo.value = 1;
+    Object.assign(this.final.uniforms, {}); const U = this.final.uniforms; U.uOndeA.value = 0; U.uBrume.value = 0; U.uFlash.value = 0; U.uChroma.value = .0015; U.uExpo.value = 1; U.uVitesse.value = 0; AURA.uniforms.uA.value = 0;
     this.bloom.strength = .35; this.cam.dz = 0; this.cam.secoue = 0; this.cam.main = 1;
     this.doubles.forEach(d => { d.visible = false; d.material.opacity = 0; d.position.set(0, 0, 0); d.rotation.set(0, 0, 0); });
     const P = this.poussiere.material.uniforms; P.uB.value = 0; P.uMonte.value = 0; P.uA.value = .5;
@@ -374,11 +446,40 @@ export class Revelation {
     return tl;
   }
 
-  reveler(rar) {
+  reveler(rar, special) {
     this.couleur(rar);
     const f = { eclat: this.eclat, prisme: this.prisme, spectre: this.spectre, mirage: this.mirage, zenkai: this.zenkai }[rar] || this.eclat;
+    const SP = ["genga", "sakuga", "celluloid", "sumi", "hanga", "reiatsu", "ekonte"].indexOf(special) + 1;
+    const F = this.face.material.uniforms;
+    if (SP) { F.uSp.value = 1; F.uSpMode.value = SP; }
     const tl = f.call(this);
+    if (SP) this.specialite(tl, SP, { spectre: 2.9, mirage: 2.4, zenkai: 4.1 }[rar] ?? 1.2);
     tl.call(() => this.pose());
+    return tl;
+  }
+
+  /* la touche de la spécialité, une fois la face apparue */
+  specialite(tl, sp, at) {
+    const F = this.face.material.uniforms, U = this.final.uniforms;
+    const D = { 1: 2.2, 2: 1.4, 3: 1.8, 4: 2.2, 5: 2.0, 6: 2.0, 7: 2.1 }[sp];
+    tl.to({}, { duration: .15 }, at - .15);
+    if (sp === 1) tl.call(() => A.whoosh && A.whoosh(.8, true), null, at);
+    if (sp === 2) tl.call(() => A.impact && A.impact(), null, at)
+      .fromTo(U.uVitesse, { value: 1 }, { immediateRender: false, value: 0, duration: 1.2, ease: "power2.in" }, at)
+      .fromTo(this.cam, { secoue: 1.6 }, { immediateRender: false, secoue: 0, duration: .6 }, at)
+      .fromTo(U.uChroma, { value: .012 }, { immediateRender: false, value: .0015, duration: 1, ease: "expo.out" }, at);
+    if (sp === 3) tl.call(() => A.glass && A.glass(), null, at)
+      .fromTo(U.uFlash, { value: .18 }, { immediateRender: false, value: 0, duration: .25, repeat: 3, yoyo: false }, at);
+    if (sp === 4) tl.call(() => A.whoosh && A.whoosh(1.2, false), null, at);
+    if (sp === 5) [0, .5, .9, 1.25].forEach(d => tl.call(() => A.flick && A.flick(), null, at + d));
+    if (sp === 6) tl.call(() => A.rumble && A.rumble(1.8), null, at)
+      .fromTo(AURA.uniforms.uA, { value: 0 }, { immediateRender: false, value: 1, duration: .5, ease: "power2.out" }, at)
+      .to(AURA.uniforms.uA, { value: .35, duration: 1.6 }, at + .9)
+      .fromTo(this.cam, { secoue: 1 }, { immediateRender: false, secoue: 0, duration: 1.8, ease: "power1.in" }, at)
+      .fromTo(U.uOndeR, { value: .1 }, { immediateRender: false, value: 1.3, duration: .9, ease: "power2.out", repeat: 1 }, at)
+      .fromTo(U.uOndeA, { value: .5 }, { immediateRender: false, value: 0, duration: .9, repeat: 1 }, at);
+    if (sp === 7) [0, .65, 1.3].forEach(d => tl.call(() => A.flick && A.flick(), null, at + .2 + d));
+    tl.to(F.uSp, { value: 0, duration: D, ease: sp === 5 || sp === 7 ? "none" : "power1.inOut" }, at);
     return tl;
   }
 
@@ -389,7 +490,6 @@ export class Revelation {
     this.retourner(tl, .2, .85);
     tl.fromTo(F.uChaud, { value: .12 }, { immediateRender: false, value: 0, duration: .8, ease: "power2.out" }, .55)
       .fromTo(F.uSweep, { value: -.2 }, { immediateRender: false, value: 1.2, duration: .9, ease: "power2.inOut" }, .55)
-      .to(this, { _b: 0, duration: 0 }, 0)
       .fromTo(this.bloom, { strength: .9 }, { immediateRender: false, strength: .35, duration: 1.1, ease: "power2.out" }, .6)
       .to(RAYONS.uniforms.uA, { value: .25, duration: .8 }, .5)
       .fromTo(this.poussiere.material.uniforms.uB, { value: 0 }, { immediateRender: false, value: .25, duration: 1.4, ease: "expo.out" }, .6);

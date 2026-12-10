@@ -354,9 +354,48 @@ function openBooster() {
     .to(veil, { opacity: 0, duration: 1.2 }, 2.4);
   run(T, () => {
     gsap.set([bg, window.ZK_BG.el], { opacity: 1 }); window.ZK_BG.play(); gsap.set([veil, wave, flash, site], { opacity: 0 }); gsap.set(booster, { display: "none" });
-    FX = []; arrive();
+    FX = []; HD_PRET.then(h => h ? arriveHD() : arrive());
   });
 }
+
+/* ================= Révélation HD : une scène WebGL remplace la carte en 2D quand le navigateur le permet */
+let HD = null;
+const hdCanvas = $("#hd"), etiquette = $("#etiquette");
+const HD_PRET = import("./hd/revelation.js")
+  .then(m => { HD = new m.Revelation(hdCanvas, { pause: true }); return HD; })
+  .catch(e => { console.warn("Révélation HD indisponible, version 2D", e); return null; });
+const NOM_RARETE = { eclat: "Éclat", prisme: "Prisme", spectre: "Spectre", mirage: "Mirage", zenkai: "Zenkai" };
+const TEINTE = { eclat: "#efe9dc", prisme: "#ffb6ec", spectre: "#9c86ff", mirage: "#d9ccff", zenkai: "#ffc861" };
+const NOM_SPECIAL = { genga: "Genga", sakuga: "Sakuga", celluloid: "Celluloid", sumi: "Sumi", hanga: "Hanga", reiatsu: "Reiatsu", ekonte: "Ekonte" };
+async function arriveHD() {
+  state = "arrive"; setSkip(false); etiquette.innerHTML = "";
+  cardwrap.style.display = "none";
+  gsap.to([bg, window.ZK_BG.el], { opacity: 0, duration: 0.6 });
+  hdCanvas.style.display = "block"; HD.pause = false;
+  await HD.charger(DECK[idx]); HD.arriver();
+  setTimeout(() => { if (state === "arrive") { state = "ready"; say("Touche la carte"); } }, 800);
+}
+function revealHD() {
+  state = "revealing"; say(""); A.init();
+  const c = DECK[idx];
+  run(HD.reveler(c.rarity, c.special), () => {
+    HD.pose(); state = "revealed"; setSkip(false); A.ambient(true, 3);
+    etiquette.style.setProperty("--c", TEINTE[c.rarity]);
+    etiquette.innerHTML = `<b>${[...NOM_RARETE[c.rarity]].map(l => `<i>${l}</i>`).join("")}</b><span>${c.special ? NOM_SPECIAL[c.special] + " · " : ""}${c.name} · ${c.anime}</span>`;
+    gsap.from("#etiquette b i", { opacity: 0, y: 14, filter: "blur(6px)", stagger: 0.05, duration: 0.5, ease: "power3.out" });
+    gsap.from("#etiquette span", { opacity: 0, duration: 0.6, delay: 0.3 });
+    setTimeout(() => { if (state === "revealed") say(idx < DECK.length - 1 ? "Touche ou glisse pour la carte suivante" : "Touche pour voir tes cartes"); }, 1400);
+  });
+}
+function nextHD() {
+  state = "leaving"; say(""); etiquette.innerHTML = "";
+  HD.partir().call(() => {
+    idx++;
+    if (idx < DECK.length) arriveHD();
+    else { HD.pause = true; hdCanvas.style.display = "none"; recap(); }
+  });
+}
+hdCanvas.addEventListener("click", () => { if (state === "ready") revealHD(); else if (state === "revealed") nextHD(); });
 
 /* ================= étape 4 : arrivée d'une carte, dos visible */
 async function arrive() {
@@ -589,6 +628,7 @@ function revealZenkai() {
 /* ================= étape 6 : carte suivante */
 function next() {
   if (state !== "revealed") return;
+  if (HD && hdCanvas.style.display === "block") return nextHD();
   state = "leaving"; say(""); A.slide(true);
   gsap.to(BG, { mir: 0, spe: 0, rays: 0, dim: 0, duration: 0.8 });
   gsap.to(BG.tint, { 0: 60, 1: 30, 2: 110, duration: 0.8 });
